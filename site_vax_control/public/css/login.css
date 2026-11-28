@@ -1,9 +1,9 @@
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    border: 0;
-    font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 0;
+  font-family: 'Inter', sans-serif;
 }
 
 
@@ -42,11 +42,11 @@
 .divConteudo {
   height: 100%;
   box-sizing: border-box;
-  padding: 0px 30px;  
+  padding: 0px 30px;
 }
 
 .titulo {
-  font-size: 30px;  
+  font-size: 30px;
   margin-top: 15px;
   font-weight: bold;
   text-align: center;
@@ -59,7 +59,7 @@
   justify-content: center;
   align-items: center;
   gap: 40px;
-  width: 100%;         
+  width: 100%;
 }
 
 .divFormularioCadastro {
@@ -67,7 +67,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  width: 100%;         
+  width: 100%;
 }
 
 .divInputs {
@@ -79,7 +79,7 @@
 .inputs {
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 22px; 
+  margin-bottom: 22px;
   padding: 10px;
   border: 1px solid #4cb1de;
   border-radius: 8px;
@@ -87,23 +87,37 @@
 }
 
 .textoLabel {
-  margin-bottom: 8px; 
+  margin-bottom: 8px;
   color: #262A2D;
   font-size: 13px;
 }
 
-.botaoLogin, .botaoCadastro{
+.botaoLogin,
+.botaoCadastro {
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  width: 85%; 
+  width: 85%;
   height: 40px;
   background-color: #150958;
   border-radius: 10px;
 }
 
-.botaoLogin:hover, .botaoCadastro:hover {
-    background-color: #0090D0;
-    transition: background-color 0.5s ease-out;
+.botaoLogin:hover,
+.botaoCadastro:hover {
+  background-color: #0090D0;
+  transition: background-color 0.2s ease-out;
+}
+
+.card_erro {
+  position: fixed;
+  display: none;
+  background-color: #fff;
+  width: 230px;
+  color: black;
+  border-radius: 4px;
+  border: #ED145B 3px solid;
+  padding: 10px;
+  transform: translate(-180px, -230px); 
 }

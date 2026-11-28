@@ -37,18 +37,23 @@
             <div class="divImagem">
                 <img src="./imagens/imagemLogin.png" alt="" class="imgLogin">
             </div>
+            <div class="alerta_erro">
+                <div class="card_erro" id="cardErro">
+                    <span id="mensagem_erro"></span>
+                </div>
+            </div>
             <div class="divCaixa">
                 <div class="divConteudo">
                     <p class="titulo">Faça login</p>
                     <div class="divFormularioLogin">
                         <div class="divInputs">
-                            <label class="textoLabel" for="ipt_Email">E-mail profissional:</label>
+                            <label class="textoLabel" for="ipt_email">E-mail profissional:</label>
                             <input type="text" class="inputs" placeholder="Digite o seu email..." id="ipt_email">
                             <label class="textoLabel" for="ipt_senha">Senha:</label>
                             <input class="inputs" type="password" id="ipt_senha" name="" class="inputSenha"
                                 placeholder="Digite sua senha...">
                         </div>
-                        <button class="botaoLogin" onclick="login()">FAZER LOGIN</button>
+                        <button class="botaoLogin" onclick="entrar()">FAZER LOGIN</button>
                     </div>
                 </div>
             </div>
@@ -58,104 +63,99 @@
 
 </html>
 <script>
-    // IDEIA: tentativas ser um cooldown de 1 minuto caso seja bloqueado
 
-    function verificarLogin() {
-        let tentativasLogar = 0;
+    // IDEIA: tentativas ser um cooldown de 1 minuto caso seja bloqueado
+    let tentativasLogar = 0;
+    // if (tentativasLogar != 2) {}else {
+    //     mensagemCard("Login bloqueado! Por favor, tente fazer login novamente mais tarde.")
+    //     // window.location.href = '../index.html';
+    // }
+    // tentativasLogar++;
+
+
+    function entrar() {
 
         var emailVar = ipt_email.value;
         var senhaVar = ipt_senha.value;
 
-        if (tentativasLogar != 2) {
 
-            if (emailVar == "") {
-                mensagemCard('O campo de email está vazio!');
-            }
-            else if (senhaVar == "") {
-                mensagemCard('O campo de senha está vazio!');
-            }
-            else if (!emailVar.includes('.com').includes('@')) {
-                mensagemCard('O email não consta "@" e ".com"');
-            }
-            else if ((emailVar.indexOf('.com')) < (email.indexOf('@'))) {
-                mensagemCard('O caractere "@" está alocado antes do ".com"');
-            }
-            else {
-                mensagemCard('Login efetuado com sucesso!');
-                entrar();
-                finalizarAguardar();
-                return false;
-            }
+        if (emailVar == "") {
+            mensagemCard('O campo de email está vazio!');
+        }
+        else if (senhaVar == "") {
+            mensagemCard('O campo de senha está vazio!');
+        }
+        else if (!emailVar.includes('@') || !emailVar.includes('.com')) {
+            mensagemCard('O email não consta "@" e ".com"');
+        }
+        else if ((emailVar.indexOf('.com')) < (emailVar.indexOf('@'))) {
+            mensagemCard('O caractere "@" está alocado antes do ".com"');
         }
         else {
-            mensagemCard("Login bloqueado! Por favor, tente fazer login novamente mais tarde.")
-            setInterval(sumirMensagem, 5000)
-            // window.location.href = '../index.html';
+            // finalizarAguardar();
+            // return false;
+            // aguardar();
+
+            console.log("FORM LOGIN: ", emailVar);
+            console.log("FORM SENHA: ", senhaVar);
+
+            fetch("/usuarios/autenticar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    emailServer: emailVar,
+                    senhaServer: senhaVar
+                })
+            }).then(function (resposta) {
+                console.log("ESTOU NO THEN DO entrar()!")
+
+                if (resposta.ok) {
+                    console.log(resposta);
+
+                    resposta.json().then(json => {
+                        console.log(json);
+                        console.log(JSON.stringify(json));
+                        sessionStorage.EMAIL_USUARIO = json.email;
+                        sessionStorage.NOME_USUARIO = json.nome;
+                        sessionStorage.ID_USUARIO = json.id;
+                        // sessionStorage.AQUARIOS = JSON.stringify(json.aquarios)
+
+                        mensagemCard('Login efetuado com sucesso!');
+                        setTimeout(function () {
+                            window.location.href = './dashboard/dashboard.html';
+                        }, 1000); // apenas para exibir o loading
+
+                    });
+
+                } else {
+
+                    mensagemCard("Houve um erro ao tentar realizar o login!");
+
+                    console.log("Houve um erro ao tentar realizar o login!");
+
+                    resposta.text().then(texto => {
+                        console.error(texto);
+                        // finalizarAguardar(texto);
+                    });
+                }
+
+            }).catch(function (erro) {
+                console.log(erro);
+            })
+
+            return false;
         }
-        tentativasLogar++;
     }
 
     function mensagemCard(msg) {
         cardErro.style.display = "block";
         mensagem_erro.innerHTML = msg;
+        setTimeout(sumirMensagem, 5000)
     }
 
-
-    function entrar() {
-        aguardar();
-
-        console.log("FORM LOGIN: ", emailVar);
-        console.log("FORM SENHA: ", senhaVar);
-
-        fetch("/usuarios/autenticar", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                emailServer: emailVar,
-                senhaServer: senhaVar
-            })
-        }).then(function (resposta) {
-            console.log("ESTOU NO THEN DO entrar()!")
-
-            if (resposta.ok) {
-                console.log(resposta);
-
-                resposta.json().then(json => {
-                    console.log(json);
-                    console.log(JSON.stringify(json));
-                    sessionStorage.EMAIL_USUARIO = json.email;
-                    sessionStorage.NOME_USUARIO = json.nome;
-                    sessionStorage.ID_USUARIO = json.id;
-                    // sessionStorage.AQUARIOS = JSON.stringify(json.aquarios)
-
-                    setTimeout(function () {
-                        window.location.href = './dashboard/dashboard.html';
-                    }, 1000); // apenas para exibir o loading
-
-                });
-
-            } else {
-
-                console.log("Houve um erro ao tentar realizar o login!");
-
-                resposta.text().then(texto => {
-                    console.error(texto);
-                    finalizarAguardar(texto);
-                });
-            }
-
-        }).catch(function (erro) {
-            console.log(erro);
-        })
-
-        return false;
-    }
-
-    // modal de aviso
     function sumirMensagem() {
         cardErro.style.display = "none"
     }
-
 </script>
