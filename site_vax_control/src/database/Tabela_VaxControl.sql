@@ -6,7 +6,7 @@ id INT PRIMARY KEY AUTO_INCREMENT,
 razao_social VARCHAR(45),
 cnpj CHAR(14) UNIQUE,
 endereco VARCHAR(100),
-codigo_unico CHAR(6) UNIQUE
+codigo_ativacao CHAR(6) UNIQUE
 );
 
 CREATE TABLE usuario (

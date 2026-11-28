@@ -20,16 +20,16 @@
         <nav class="navegador">
             <div class="topbar">
                 <img class="logo" src="imagens/logo.png" alt="Vaxcontrol logo">
-                <span class="alinhar-texto-navbar">
-                    <a class="links" href="index.html">Home</a>
-                    <a class="links" href="./calculadora-financeira.html">Calculadora Financeira</a>
-                    <a class="links" href="index.html#contate">Fale Conosco</a>
-                </span>
-                <!-- <button class="botao-topbar">Cadastre-se</button> -->
-                <span class="alinhar-botao-navbar">
-                    <button class="botao-topbar" onclick="window.location.href='cadastro.html'">Cadastrar</button>
-                    <button class="botao-topbar" onclick="window.location.href='login.html'">Entrar</button>
-                </span>
+                    <span class="alinhar-texto-navbar">
+                        <a class="links" href="index.html">Home</a>
+                        <a class="links" href="./calculadora-financeira.html">Calculadora Financeira</a>
+                        <a class="links" href="index.html#contate">Fale Conosco</a>
+                    </span>
+                    <!-- <button class="botao-topbar">Cadastre-se</button> -->
+                    <span class="alinhar-botao-navbar">
+                        <button class="botao-topbar" onclick="window.location.href='cadastro.html'">Cadastrar</button>
+                        <button class="botao-topbar" onclick="window.location.href='login.html'">Entrar</button>
+                    </span>
             </div>
         </nav>
     </header>
@@ -37,6 +37,11 @@
         <div class="divPrincipal">
             <div class="divImagem">
                 <img src="./imagens/imgCadastro.png" alt="" class="imgCadastro">
+            </div>
+            <div class="alerta_erro">
+                <div class="card_erro" id="cardErro">
+                    <span id="mensagem_erro"></span>
+                </div>
             </div>
             <div class="divCaixa">
                 <div class="divConteudo">
@@ -46,15 +51,15 @@
                             <label class="textoLabel" for="ipt_nome">Nome completo:</label>
                             <input type="text" class="inputs" id="ipt_nome" placeholder="Digite o seu nome...">
                             <label class="textoLabel" for="ipt_email">E-mail profissional:</label>
-                            <input type="text" class="inputs" id="ipt_senha" placeholder="Digite o seu email...">
+                            <input type="text" class="inputs" id="ipt_email" placeholder="Digite o seu email...">
                             <label class="textoLabel" for="ipt_senha">Senha:</label>
-                            <input class="inputs" type="password" name="" class="inputSenha"
+                            <input class="inputs" type="password"  id="ipt_senha" name="" class="inputSenha"
                                 placeholder="Digite sua senha...">
                             <label class="textoLabel" for="ipt_codigo">Código único da empresa:</label>
-                            <input class="inputs" type="password" name="" class="ipt_codigo"
+                            <input class="inputs" type="password" id="ipt_codigo" name="" class="ipt_codigo"
                                 placeholder="Digite o código de sua empresa...">
                         </div>
-                        <button class="botaoCadastro">FAZER CADASTRO</button>
+                        <button onclick="cadastrar()" class="botaoCadastro">FAZER CADASTRO</button>
                     </div>
                 </div>
             </div>
@@ -86,66 +91,69 @@
             senhaVar == "" ||
             codigoVar == ""
         ) {
-
             mensagemCard('Verifique se existe algum campo vazio!');
-
-            finalizarAguardar();
-            return false;
-        } else {
-            setInterval(sumirMensagem, 5000);
+            // finalizarAguardar();
+            // return false;
         }
-
-        // Verificando se o código de ativação é de alguma empresa cadastrada
-        for (let i = 0; i < listaEmpresa.length; i++) {
-            let empresaAtual = listaEmpresa[i];
-
-            if (empresaAtual.codigo_unico == codigoVar) {
-                idEmpresaVincular = empresaAtual.id
-                console.log("Código de ativação válido.");
-                break;
-            } else {
-                mensagemCard('código de ativação inválido!');
-                finalizarAguardar();
-            }
+        else if (!emailVar.includes('@') || !emailVar.includes('.com')) {
+            mensagemCard('O email não consta "@" ou ".com"');
         }
+        else if ((emailVar.indexOf('.com')) < (emailVar.indexOf('@'))) {
+            mensagemCard('O caractere "@" está alocado antes do ".com"');
+        }
+        else {
+            // Verificando se o código de ativação é de alguma empresa cadastrada
+            for (let i = 0; i < listaEmpresa.length; i++) {
+                let empresaAtual = listaEmpresa[i];
 
-        // Enviando o valor da nova input
-        fetch("/usuarios/cadastrar", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                // crie um atributo que recebe o valor recuperado aqui
-                // Agora vá para o arquivo routes/usuario.js
-                nomeServer: nomeVar,
-                emailServer: emailVar,
-                senhaServer: senhaVar,
-                idEmpresaVincularServer: idEmpresaVincular
-            }),
-        })
-            .then(function (resposta) {
-                console.log("resposta: ", resposta);
-
-                if (resposta.ok) {
-                    mensagemCard("Cadastro realizado com sucesso! Redirecionando para tela de Login...");
-
-                    setTimeout(() => {
-                        window.location = "login.html";
-                    }, "2000");
-
-                    limparFormulario();
-                    finalizarAguardar();
+                if (empresaAtual.codigo_ativacao == codigoVar) {
+                    idEmpresaVincular = empresaAtual.id
+                    console.log("Código de ativação válido.");
+                    break;
                 } else {
-                    throw "Houve um erro ao tentar realizar o cadastro!";
+                    mensagemCard('código de ativação inválido!');
+                    finalizarAguardar();
                 }
-            })
-            .catch(function (resposta) {
-                console.log(`#ERRO: ${resposta}`);
-                finalizarAguardar();
-            });
+            }
 
-        return false;
+            // Enviando o valor da nova input
+            fetch("/usuarios/cadastrar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    // crie um atributo que recebe o valor recuperado aqui
+                    // Agora vá para o arquivo routes/usuario.js
+                    nomeServer: nomeVar,
+                    emailServer: emailVar,
+                    senhaServer: senhaVar,
+                    idEmpresaVincularServer: idEmpresaVincular
+                }),
+            })
+                .then(function (resposta) {
+                    console.log("resposta: ", resposta);
+
+                    if (resposta.ok) {
+                        mensagemCard("Cadastro realizado com sucesso! Redirecionando para tela de Login...");
+
+                        setTimeout(() => {
+                            window.location = "login.html";
+                        }, "2000");
+
+                        limparFormulario();
+                        // finalizarAguardar();
+                    } else {
+                        console.log("Houve um erro ao tentar realizar o cadastro!");
+                    }
+                })
+                .catch(function (resposta) {
+                    console.log(`#ERRO: ${resposta}`);
+                    // finalizarAguardar();
+                });
+
+            return false;
+        }
     }
 
     // Listando empresas cadastradas 
@@ -156,10 +164,10 @@
             .then(function (resposta) {
                 resposta.json().then((empresas) => {
                     empresas.forEach((empresa) => {
-                        listaEmpresasCadastradas.push(empresa);
+                        listaEmpresa.push(empresa);
 
-                        console.log("listaEmpresasCadastradas")
-                        console.log(listaEmpresasCadastradas[0].codigo_unico)
+                        console.log("listaEmpresa")
+                        console.log(listaEmpresa[0].codigo_ativacao)
                     });
                 });
             })
@@ -168,13 +176,14 @@
             });
     }
 
-    function sumirMensagem() {
-        cardErro.style.display = "none";
-    }
-
     function mensagemCard(msg) {
         cardErro.style.display = "block";
         mensagem_erro.innerHTML = msg;
+        setTimeout(sumirMensagem, 5000)
     }
 
-</script>
+    function sumirMensagem() {
+        cardErro.style.display = "none"
+    }
+
+</script>   

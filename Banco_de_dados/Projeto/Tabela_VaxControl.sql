@@ -1,12 +1,13 @@
 CREATE DATABASE VaxControl;
 USE VaxControl;
 
+
 CREATE TABLE empresa(
 id INT PRIMARY KEY AUTO_INCREMENT,
 razao_social VARCHAR(45),
 cnpj CHAR(14) UNIQUE,
 endereco VARCHAR(100),
-codigo_unico CHAR(6) UNIQUE
+codigo_ativacao CHAR(6) UNIQUE
 );
 
 CREATE TABLE usuario (
@@ -50,7 +51,7 @@ id_leitura  INT,
 	CONSTRAINT fk_alerta_leitura FOREIGN KEY (id_leitura) REFERENCES leitura(id)
 );
 
-INSERT INTO empresa (razao_social, cnpj, codigo_unico, endereco) VALUES
+INSERT INTO empresa (razao_social, cnpj, codigo_ativacao, endereco) VALUES
 ('Merck Sharp & Dohme Farmacêutica Ltda.', '03560974000118', 'B1C2A3', 'Av. Dr. Chucri Zaidan, 296 - São Paulo/SP'),
 ('Farmacêutica Vacinas Brasil Ltda', 01987652301, 'A1B2C3', 'Av. Paulista, 1000 - São Paulo/SP'),
 ('Laboratório Saúde & Vida S.A.', 98765432100, 'C1B2A3', 'Rua das Flores, 500 - Rio de Janeiro/RJ');
@@ -124,3 +125,5 @@ FROM leitura AS l
 INNER JOIN sensor AS s ON l.id_sensor = s.id
 INNER JOIN camara AS c ON c.id = s.id_camara
 INNER JOIN empresa AS e ON e.id = c.id_empresa;
+
+SELECT * FROM usuario;

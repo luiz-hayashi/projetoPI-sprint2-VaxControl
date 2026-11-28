@@ -86,7 +86,7 @@
             mensagemCard('O campo de senha está vazio!');
         }
         else if (!emailVar.includes('@') || !emailVar.includes('.com')) {
-            mensagemCard('O email não consta "@" e ".com"');
+            mensagemCard('O email não consta "@" ou ".com"');
         }
         else if ((emailVar.indexOf('.com')) < (emailVar.indexOf('@'))) {
             mensagemCard('O caractere "@" está alocado antes do ".com"');
