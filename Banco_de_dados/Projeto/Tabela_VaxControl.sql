@@ -126,4 +126,6 @@ INNER JOIN sensor AS s ON l.id_sensor = s.id
 INNER JOIN camara AS c ON c.id = s.id_camara
 INNER JOIN empresa AS e ON e.id = c.id_empresa;
 
+
 SELECT * FROM usuario;
+SELECT * FROM camara c JOIN empresa e ON e.id = c.id_empresa;
