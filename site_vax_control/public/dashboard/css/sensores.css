@@ -1,4 +1,4 @@
-.main{
+.main {
     flex: 1;
     box-sizing: border-box;
     background-color: white;
@@ -10,21 +10,21 @@
     margin: 10px;
 }
 
-.box-user{
-   display: flex;
-   justify-content: space-between;
-   align-items: center;
-   margin-bottom: 25px;
+.box-user {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
 }
 
-.alinhar{
-    display:flex;
+.alinhar {
+    display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
 }
 
-.foto-perfil{
+.foto-perfil {
     width: 18px;
     height: 18px;
     object-fit: contain;
@@ -67,7 +67,7 @@
 }
 
 
-.tabela-sensores{
+.tabela-sensores {
     width: 100%;
     border-collapse: collapse;
     font-size: 15px;
@@ -75,15 +75,14 @@
 }
 
 .tabela-sensores th,
-.tabela-sensores td{
+.tabela-sensores td {
     padding: 10px 12px;
     text-align: center;
     font-family: 'Inter', sans-serif;
-    vertical-align: middle;
-    border-bottom: 1px solid #d8dfe5
+    border-bottom: 2px solid #d8dfe5
 }
 
-.tabela-sensores th{
+.tabela-sensores th {
     font-size: 20px;
     font-weight: 500;
 }
@@ -93,18 +92,20 @@
 }
 
 .status {
-    border-radius: 50px;
-    padding: 0px 11px;
-    margin-right: 10px;
+    border-radius: 50%;
+    padding: 1px 10px;
+    margin-right: 8px;
 }
+
 .ativo {
     background-color: green;
 }
+
 .inativo {
     background-color: red;
 }
 
-.botao-detalhes{
+.botao-detalhes {
     padding: 6px 12px;
     border-radius: 6px;
     border: 2px solid #ccc;

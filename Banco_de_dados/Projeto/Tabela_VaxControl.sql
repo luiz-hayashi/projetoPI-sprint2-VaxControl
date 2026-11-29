@@ -2,6 +2,7 @@ CREATE DATABASE VaxControl;
 USE VaxControl;
 
 
+
 CREATE TABLE empresa(
 id INT PRIMARY KEY AUTO_INCREMENT,
 razao_social VARCHAR(45),
@@ -29,7 +30,7 @@ id_empresa INT,
 CREATE TABLE sensor (
 id INT PRIMARY KEY AUTO_INCREMENT,
 nome VARCHAR(45),
-status VARCHAR(20),
+situacao VARCHAR(20),
 id_camara INT,
 	CONSTRAINT fk_camara FOREIGN KEY (id_camara) REFERENCES camara(id)
 );
@@ -67,7 +68,7 @@ INSERT INTO camara (nome, id_empresa) VALUES
 ('Câmara C', 1),
 ('Câmara D', 1);
 
-INSERT INTO sensor (nome, status, id_camara) VALUES 
+INSERT INTO sensor (nome, situacao, id_camara) VALUES 
 ('Sensor01-A', 'Ativo', 1),
 ('Sensor02-A', 'Ativo', 1),
 ('Sensor03-A', 'Ativo', 1),
@@ -146,4 +147,19 @@ JOIN sensor s ON c.id = s.id_camara
 WHERE id_empresa = 1
 GROUP BY c.nome 
 ORDER BY c.nome;
+
+
+
+SELECT
+s.id,
+s.nome AS sensor,
+situacao,
+c.nome AS camara
+FROM
+sensor s
+JOIN camara c ON s.id_camara = c.id
+WHERE id_empresa = 1;
+
+
+
 

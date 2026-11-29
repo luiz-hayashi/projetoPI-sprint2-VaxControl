@@ -75,7 +75,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <!-- <tr>
               <td>Sensor01-A</td>
               <td>
                 <span class="status ativo"></span>
@@ -249,9 +249,9 @@
               </td>
               <td>D</td>
               <td>
-                <button class="botao-detalhes" onclick="window.location.href='detalheSensores.html'">Detalhes</button>
-              </td>
-            </tr>
+                <button class="botao-detalhes" onclick=" verDetalhesSensor() ">Detalhes</button>
+              </td> 
+             </tr> -->
           </tbody>
         </table>
       </div>
@@ -260,3 +260,71 @@
 </body>
 
 </html>
+<script>
+
+  function verDetalhesSensor(sensorId) {
+    window.location.href = 'detalheSensores.html'
+  }
+
+  // pega o elemento tbody
+  const tabela = document.querySelector('tbody');
+
+  // pega o id da empresa sessão
+  var empresaId = sessionStorage.ID_EMPRESA;
+
+
+  // LOCAL ONDE É REQUISITADO A LISTA DE SENSORES
+  fetch(`/camara/listarSensores/${empresaId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json"
+    }
+  }
+  ).then(function (resposta) {
+    console.log("ESTOU NO THEN DO entra listarSensores()!")
+
+    if (resposta.ok) {
+      console.log(resposta);
+      resposta.json().then(json => {
+
+        for (let i = 0; i < json.length; i++) {
+          let classe = 'class="status inativo"';
+
+          if (json[i].situacao == 'Ativo') {
+            classe = 'class="status ativo"';
+          }
+
+          tabela.innerHTML += ` 
+            </tr>
+              <td>${json[i].sensor}</td>
+              <td>
+                <span ${classe}></span>
+                ${json[i].situacao}
+              </td>
+              <td>${json[i].camara}</td>
+              <td>
+                <button class="botao-detalhes" onclick="verDetalhesSensor(${json[i].id})">Detalhes</button>
+              </td> 
+            </tr>
+          `;
+        }
+
+      });
+
+    } else {
+      console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+
+      resposta.text().then(texto => {
+        console.error(texto);
+        // finalizarAguardar(texto);
+      });
+    }
+
+  }).catch(function (erro) {
+    console.log(erro);
+  })
+
+  // BOTAO FILTRAR -> DESEJAVEL
+  // BOTAO PESQUISAR -> DESEJAVAL
+
+</script>
