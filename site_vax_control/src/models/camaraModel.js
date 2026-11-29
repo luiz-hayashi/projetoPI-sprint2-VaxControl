@@ -14,10 +14,10 @@ function buscarCamaraSensor(empresaId) {
 
   var instrucaoSql = `SELECT 
 c.nome,
-COUNT(*) 
+COUNT(*) AS qtdSensores
 FROM camara c
 JOIN sensor s ON c.id = s.id_camara
-WHERE id_empresa = '${empresaId}'
+WHERE id_empresa = '${empresaId}' 
 GROUP BY c.nome 
 ORDER BY c.nome;`;
 

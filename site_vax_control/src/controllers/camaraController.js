@@ -20,7 +20,7 @@ function buscarCamaraPorEmpresa(req, res) {
 function buscarCamaraSensor(req, res) {
   var empresaId = req.params.empresaId;
 
-  camaraModel.buscarCamaraPorEmpresa(empresaId).then((resCamaraSensor) => {
+  camaraModel.buscarCamaraSensor(empresaId).then((resCamaraSensor) => {
     if (resCamaraSensor.length > 0) {
       res.status(200).json(resCamaraSensor);
     } else {

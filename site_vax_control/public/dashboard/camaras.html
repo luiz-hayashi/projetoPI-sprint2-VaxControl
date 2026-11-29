@@ -76,7 +76,9 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+
+            <!-- LOCAL NA QUAL OS CARDS SÃO INSERIDOS!  -->
+            <!-- <tr>
               <td>A</td>
               <td>4</td>
               <td class="td-botao"><button class="detalhes" onclick="verDetalhesCamara()">Ver detalhes</button></td>
@@ -95,7 +97,7 @@
               <td>D</td>
               <td>4</td>
               <td class="td-botao"><button class="detalhes" onclick="verDetalhesCamara()">Ver detalhes</button></td>
-            </tr>
+            </tr> -->
           </tbody>
         </table>
       </div>
@@ -105,9 +107,61 @@
 
 </html>
 <script>
-  function verDetalhesCamara() {
+  function verDetalhesCamara(camaraId) {
     window.location.href = 'detalhesCamara.html';
   }
 
-  sessionStorage.ID_EMPRESA = json.empresaId;
+  // pega o elemento tbody
+  const tabela = document.querySelector('tbody');
+
+  // pega o id da empresa sessão
+  var empresaId = sessionStorage.ID_EMPRESA;
+
+
+  // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E QUANTIDADE DE SENSORES
+  fetch(`/camara/listarCamaras/${empresaId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json"
+    }
+  }
+  ).then(function (resposta) {
+    console.log("ESTOU NO THEN DO entra listarCamaras()!")
+
+    if (resposta.ok) {
+      console.log(resposta);
+      resposta.json().then(json => {
+
+        for (let i = 0; i < json.length; i++) {
+
+          tabela.innerHTML += ` 
+            <tr>
+              <td>${json[i].nome}</td>
+              <td>${json[i].qtdSensores}</td>
+              <td class="td-botao"><button class="detalhes" onclick="verDetalhesCamara(${json[i].id})">Ver detalhes</button></td>
+            </tr>
+          
+          `;
+
+        }
+
+      });
+
+    } else {
+      console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+
+      resposta.text().then(texto => {
+        console.error(texto);
+        // finalizarAguardar(texto);
+      });
+    }
+
+  }).catch(function (erro) {
+    console.log(erro);
+  })
+
+  // BOTAO FILTRAR -> DESEJAVEL
+  // BOTAO PESQUISAR -> DESEJAVAL
+
+
 </script>
