@@ -63,6 +63,8 @@
 
 </html>
 <script>
+    let cardErro = document.getElementById('cardErro');
+    let mensagemDeCard = document.getElementById('mensagem_erro');
 
     // IDEIA: tentativas ser um cooldown de 1 minuto caso seja bloqueado
     let tentativasLogar = 0;
@@ -72,11 +74,10 @@
     // }
     // tentativasLogar++;
 
-
     function entrar() {
 
-        var emailVar = ipt_email.value;
-        var senhaVar = ipt_senha.value;
+        var emailVar = document.getElementById('ipt_email').value;
+        var senhaVar = document.getElementById('ipt_senha').value;
 
 
         if (emailVar == "") {
@@ -120,6 +121,7 @@
                         sessionStorage.EMAIL_USUARIO = json.email;
                         sessionStorage.NOME_USUARIO = json.nome;
                         sessionStorage.ID_USUARIO = json.id;
+                        sessionStorage.ID_EMPRESA = json.empresaId;
                         sessionStorage.CAMARAS = JSON.stringify(json.camaras)
 
                         mensagemCard('Login efetuado com sucesso!');
@@ -151,7 +153,7 @@
 
     function mensagemCard(msg) {
         cardErro.style.display = "block";
-        mensagem_erro.innerHTML = msg;
+        mensagemDeCard.innerHTML = msg;
         setTimeout(sumirMensagem, 5000)
     }
 

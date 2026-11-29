@@ -128,4 +128,22 @@ INNER JOIN empresa AS e ON e.id = c.id_empresa;
 
 
 SELECT * FROM usuario;
+SELECT*FROM empresa e JOIN usuario u ON e.id = u.id_empresa;
+
 SELECT * FROM camara c JOIN empresa e ON e.id = c.id_empresa;
+
+SELECT * FROM camara c 
+JOIN sensor s ON c.id = s.id_camara
+WHERE id_empresa = 1 ORDER BY c.nome;
+
+
+
+SELECT 
+c.nome,
+COUNT(*) 
+FROM camara c
+JOIN sensor s ON c.id = s.id_camara
+WHERE id_empresa = 1
+GROUP BY c.nome 
+ORDER BY c.nome;
+

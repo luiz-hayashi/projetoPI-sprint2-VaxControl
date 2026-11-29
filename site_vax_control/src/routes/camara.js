@@ -7,9 +7,18 @@ router.get("/:empresaId", function (req, res) {
   camaraController.buscarCamaraPorEmpresa(req, res);
 });
 
+
+router.get('/listarCamaras/:empresaId', function (req, res) {
+  camaraController.buscarCamaraSensor(req, res);
+});
+
+
 // função não utilizada
 router.post("/cadastrar", function (req, res) {
   camaraController.cadastrar(req, res);
-})
+});
+
+
+
 
 module.exports = router;

@@ -1,9 +1,9 @@
 var camaraModel = require("../models/camaraModel");
 
 function buscarCamaraPorEmpresa(req, res) {
-  var idUsuario = req.params.idUsuario;
+  var empresaId = req.params.empresaId;
 
-  camaraModel.buscarCamaraPorEmpresa(idUsuario).then((resultado) => {
+  camaraModel.buscarCamaraPorEmpresa(empresaId).then((resultado) => {
     if (resultado.length > 0) {
       res.status(200).json(resultado);
     } else {
@@ -11,26 +11,42 @@ function buscarCamaraPorEmpresa(req, res) {
     }
   }).catch((erro) => {
     console.log(erro);
-    console.log("Houve um erro ao buscar os aquarios: ", erro.sqlMessage);
+    console.log("Houve um erro ao buscar as camaras: ", erro.sqlMessage);
     res.status(500).json(erro.sqlMessage);
   });
 }
 
 
+function buscarCamaraSensor(req, res) {
+  var empresaId = req.params.empresaId;
+
+  camaraModel.buscarCamaraPorEmpresa(empresaId).then((resCamaraSensor) => {
+    if (resCamaraSensor.length > 0) {
+      res.status(200).json(resCamaraSensor);
+    } else {
+      res.status(204).json([]);
+    }
+  }).catch((erro) => {
+    console.log(erro);
+    console.log("Houve um erro ao buscar as camaras e seus respectivos sensores: ", erro.sqlMessage);
+    res.status(500).json(erro.sqlMessage);
+  });
+}
+
 
 // funcao não utilizada
 function cadastrar(req, res) {
   var descricao = req.body.descricao;
-  var idUsuario = req.body.idUsuario;
+  var empresaId = req.body.empresaId;
 
   if (descricao == undefined) {
     res.status(400).send("descricao está undefined!");
-  } else if (idUsuario == undefined) {
-    res.status(400).send("idUsuario está undefined!");
+  } else if (empresaId == undefined) {
+    res.status(400).send("empresaId está undefined!");
   } else {
 
 
-    camaraModel.cadastrar(descricao, idUsuario)
+    camaraModel.cadastrar(descricao, empresaId)
       .then((resultado) => {
         res.status(201).json(resultado);
       }
@@ -47,5 +63,6 @@ function cadastrar(req, res) {
 
 module.exports = {
   buscarCamaraPorEmpresa,
+  buscarCamaraSensor,
   cadastrar
 }

@@ -22,17 +22,18 @@ function autenticar(req, res) {
 
                         camaraModel.buscarCamaraPorEmpresa(resultadoAutenticar[0].empresaId)
                             .then((resultadoCamaras) => {
-                                if (resultadoCamaras.length > 0) {
-                                    res.json({
-                                        id: resultadoAutenticar[0].id,
-                                        email: resultadoAutenticar[0].email,
-                                        nome: resultadoAutenticar[0].nome,
-                                        senha: resultadoAutenticar[0].senha,
-                                        camaras: resultadoCamaras
-                                    });
-                                } else {
-                                    res.status(204).json({ camaras: [] });
-                                }
+                                // if (resultadoCamaras.length > 0) {
+                                res.json({
+                                    id: resultadoAutenticar[0].id,
+                                    email: resultadoAutenticar[0].email,
+                                    nome: resultadoAutenticar[0].nome,
+                                    senha: resultadoAutenticar[0].senha,
+                                    empresaId: resultadoAutenticar[0].empresaId,
+                                    camaras: resultadoCamaras
+                                });
+                                // } else {
+                                //     res.status(204).json({ camaras: [] });
+                                // }
                             })
                     } else if (resultadoAutenticar.length == 0) {
                         res.status(403).send("Email e/ou senha inválido(s)");
