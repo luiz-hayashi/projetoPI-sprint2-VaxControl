@@ -272,35 +272,37 @@ main {
 }
 
 .conteudo-sensor-detalhes {
-  height: 70%;
   display: flex;
+  align-items: stretch;
+  gap: 30px;
+  padding: 20px;
+  min-height: 600px;
 }
 
 .colunas-kpi {
-  width: 60%;
+  width: 30%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 95vh;
-  gap: 40px;
+  gap: 30px;
+  padding: 30px;
 }
 
 .colunas-grafico {
+  width: 70%;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  flex-direction: column;
-  width: 90%;
   height: 600px;
   gap: 20px;
-
 }
 
 .card-kpi-detalhes {
   display: flex;
-  width: 250px;
-  height: 25%;
+  width: 100%;
+  min-height: 150px;
   padding: 20px;
   background: white;
   border: #e1e8ef 3px solid;
@@ -308,9 +310,10 @@ main {
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 4px;
+  gap: 6px;
   flex-direction: column;
 }
+
 
 .card-grafico-detalhes {
   display: flex;
@@ -453,7 +456,7 @@ main {
 }
 
 .botao-voltar-detalhes:hover {
-    background-color: rgba(233, 233, 233, 0.281);
-    cursor: pointer;
-    border: 2px solid rgba(119, 119, 119, 0.281);
+  background-color: rgba(233, 233, 233, 0.281);
+  cursor: pointer;
+  border: 2px solid rgba(119, 119, 119, 0.281);
 }

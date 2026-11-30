@@ -51,44 +51,43 @@
         <span>Sair</span>
       </a>
     </nav>
+
     <main>
+      <h1>Histórico de Alertas</h1>
 
-      <main>
-        <h1>Histórico de Alertas</h1>
+      <div class="filtros">
+        <select id="camara">
+          <option value="Todas">Todas as câmaras</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
 
-        <div class="filtros">
-          <select id="camara">
-            <option value="Todas">Todas as câmaras</option>
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-            <option value="D">D</option>
-          </select>
+        <select id="horario">
+          <option value="24">24 Horas</option>
+          <option value="12">12 Horas</option>
+          <option value="ultimaHora">Última Hora</option>
+        </select>
+      </div>
 
-          <select id="horario">
-            <option value="24">24 Horas</option>
-            <option value="12">12 Horas</option>
-            <option value="ultimaHora">Última Hora</option>
-          </select>
-        </div>
-
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Temperatura</th>
-                <th>Câmara</th>
-                <th>Sensor</th>
-                <th>Data</th>
-                <th>Horário</th>
-                <th>Descrição</th>
-              </tr>
-            </thead>
-            <tbody>
-            </tbody>
-          </table>
-        </div>
-      </main>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Temperatura</th>
+              <th>Câmara</th>
+              <th>Sensor</th>
+              <th>Data</th>
+              <th>Horário</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+    </main>
 
     </main>
     <script>
