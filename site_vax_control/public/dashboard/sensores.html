@@ -262,9 +262,14 @@
 </html>
 <script>
 
-  function verDetalhesSensor(sensorId) {
-    window.location.href = 'detalheSensores.html'
+  function verDetalhesSensor(nomeSensor, nomeCamara) {
+    // Salva o nome do sensor clicado na sessão
+    sessionStorage.NOME_SENSOR = nomeSensor;
+    sessionStorage.NOME_CAMARA = nomeCamara;
+
+    window.location.href = 'detalheSensores.html';
   }
+
 
   // pega o elemento tbody
   const tabela = document.querySelector('tbody');
@@ -295,18 +300,19 @@
           }
 
           tabela.innerHTML += ` 
-            </tr>
-              <td>${json[i].sensor}</td>
-              <td>
-                <span ${classe}></span>
-                ${json[i].situacao}
-              </td>
-              <td>${json[i].camara}</td>
-              <td>
-                <button class="botao-detalhes" onclick="verDetalhesSensor(${json[i].id})">Detalhes</button>
-              </td> 
-            </tr>
+          <tr>
+            <td>${json[i].sensor}</td>
+            <td>
+              <span ${classe}></span>
+              ${json[i].situacao}
+            </td>
+            <td>${json[i].camara}</td>
+            <td>
+              <button class="botao-detalhes" onclick="verDetalhesSensor('${json[i].sensor}', '${json[i].camara}')">Detalhes</button>
+            </td> 
+          </tr>
           `;
+
         }
 
       });

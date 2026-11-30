@@ -64,11 +64,11 @@
 
         <div class="linha-titulo-detalhes">
           <a href="sensores.html"><button class="botao-voltar-detalhes">Voltar</button></a>
-          <span class="titulo-sensor-detalhes">Sensor01-A</span>
+          <span class="titulo-sensor-detalhes" id="titulo-sensor">Sensor01-A</span>
         </div>
         <div class="conteudo-sensor-detalhes">
-          <div class="colunas-kpi">
-            <div class="card-kpi-detalhes">
+          <div class="colunas-kpi" id="kpis-sensor">
+            <!-- <div class="card-kpi-detalhes">
               <span class="titulo-kpi-detalhes">STATUS:</span>
               <span class="texto-kpi-detalhes">Ativo</span>
             </div>
@@ -80,7 +80,7 @@
               <span class="titulo-kpi-detalhes">ÚLTIMA LEITURA:</span>
               <span class="texto-kpi-detalhes">1°C</span>
               <span class="texto-kpi-detalhes">10/10/2026 12:45</span>
-            </div>
+            </div> -->
           </div>
           <div class="colunas-grafico">
             <div class="card-grafico-detalhes">
@@ -103,7 +103,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
+                    <!-- <tr>
                       <td>01°C</td>
                       <td>10/10/2026 - 12:45</td>
                     </tr>
@@ -126,14 +126,14 @@
                     <tr>
                       <td>04°C</td>
                       <td>10/10/2026 - 12:20</td>
-                    </tr>
+                    </tr> -->
                   </tbody>
                 </table>
               </div>
             </div>
             <div class="card-grafico-detalhes">
               <span class="titulo-grafico-detalhes">Gráfico de variação:</span>
-              <div class="div-grafico-detalhes">
+              <div class="div-grafico-detalhes" id="div_grafico">
                 <canvas id="grafico-detalhes"></canvas>
               </div>
             </div>
@@ -146,18 +146,120 @@
 
 </html>
 <script>
-  const ctx = document.getElementById('grafico-detalhes');
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: ['12:20', '12:25', '12:30', '12:35', '12:40', '12:45'],
-      datasets: [{
-        label: 'Medida capturada',
-        data: [4, 4, 3, 2, 2, 1],
-        borderWidth: 1
-      }]
-    }, options: { /*Honestamente, essas options só servem para o gráfico funcionar com o CSS e preencher o card. Puramente responsividade*/
-      maintainAspectRatio: false
+  //  id do grafico 
+  const grafico = document.getElementById('div_grafico');
+
+  // pega o nome da camara e do sensor sessão
+  var sensorVar = sessionStorage.NOME_SENSOR;
+  var camaraVar = sessionStorage.NOME_CAMARA;
+
+
+  function verDetalhesCamara(camaraId) {
+    window.location.href = 'detalhesCamara.html';
+  }
+
+  // pega o elemento tbody
+  const kpis = document.getElementById('kpis-sensor');
+  const historico = document.querySelector('tbody');
+  const titulo = document.getElementById('titulo-sensor').innerHTML = `${sensorVar}`;
+
+
+  // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E SENSORES
+  fetch(`/camara/buscarSensor/${sensorVar}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json"
     }
+  }).then(function (resposta) {
+    console.log("ESTOU NO THEN DO buscarSensor()!");
+
+    if (resposta.status == 200) {
+      resposta.json().then(json => {
+
+        var ultimaLeitura = json[0];
+
+        kpis.innerHTML = ` 
+          <div class="card-kpi-detalhes">
+            <span class="titulo-kpi-detalhes">STATUS:</span>
+            <span class="texto-kpi-detalhes">${ultimaLeitura.situacao}</span>
+          </div>
+          <div class="card-kpi-detalhes">
+            <span class="titulo-kpi-detalhes">CÂMARA:</span>
+            <span class="texto-kpi-detalhes">${ultimaLeitura.nomeCamara}</span>
+          </div>
+          <div class="card-kpi-detalhes">
+            <span class="titulo-kpi-detalhes">ÚLTIMA LEITURA:</span>
+            <span class="texto-kpi-detalhes">${ultimaLeitura.temperatura}°C</span>
+            <span class="texto-kpi-detalhes">${ultimaLeitura.momento}</span>
+          </div>
+        `;
+
+        historico.innerHTML = "";
+        for (let i = 0; i < json.length; i++) {
+          historico.innerHTML += `
+            <tr>
+              <td>${json[i].temperatura}°C</td>
+              <td>${json[i].momento}</td>
+            </tr>`;
+
+          // GRAFICO DE TEMPERATURA
+          const ctx = document.getElementById('grafico-detalhes');
+
+          new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['12:20', '12:25', '12:30', '12:35', '12:40', '12:45'],
+              datasets: [{
+                label: 'Medida capturada',
+                data: [4, 4, 3, 2, 2, 1],
+                borderWidth: 1
+              }]
+            }, options: { /*Honestamente, essas options só servem para o gráfico funcionar com o CSS e preencher o card. Puramente responsividade*/
+              maintainAspectRatio: false
+            }
+          });
+
+        }
+      });
+
+    } else if (resposta.status == 204) {
+      console.log("Nenhum dado encontrado para este sensor.");
+
+      kpis.innerHTML = ` 
+          <div class="card-kpi-detalhes">
+            <span class="titulo-kpi-detalhes">STATUS:</span>
+            <span class="texto-kpi-detalhes">Não consta</span>
+          </div>
+          <div class="card-kpi-detalhes">
+            <span class="titulo-kpi-detalhes">CÂMARA:</span>
+            <span class="texto-kpi-detalhes">Não consta</span>
+          </div>
+          <div class="card-kpi-detalhes">
+            <span class="titulo-kpi-detalhes">ÚLTIMA LEITURA:</span>
+            <span class="texto-kpi-detalhes">Não consta</span>
+          </div>
+        `;
+
+      historico.innerHTML += `
+            <tr>
+              <td>Não consta</td>
+              <td>Não consta</td>
+            </tr>`
+
+      grafico.innerHTML = `<span style="display: block; margin-top: 80px;" class="texto-kpi-detalhes">Não há dados!</span>
+`;
+    } else {
+      console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+      resposta.text().then(texto => {
+        console.error(texto);
+      });
+    }
+  }).catch(function (erro) {
+    console.log(erro);
   });
+
+
+
+
+
 </script>

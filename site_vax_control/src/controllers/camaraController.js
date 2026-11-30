@@ -68,6 +68,24 @@ function listarAlertas(req, res) {
 }
 
 
+function buscarSensor(req, res) {
+  var nomeSensor = req.params.nomeSensor;
+
+  camaraModel.buscarSensor(nomeSensor).then((resBuscarSensor) => {
+    if (resBuscarSensor.length > 0) {
+      res.status(200).json(resBuscarSensor);
+    } else {
+      res.status(204).json([]);
+    }
+  }).catch((erro) => {
+    console.log(erro);
+    console.log("Houve um erro ao buscar todos os sensores: ", erro.sqlMessage);
+    res.status(500).json(erro.sqlMessage);
+  });
+}
+
+
+
 
 // funcao não utilizada
 function cadastrar(req, res) {
@@ -102,5 +120,6 @@ module.exports = {
   buscarCamaraSensor,
   listarSensores,
   listarAlertas,
+  buscarSensor,
   cadastrar
 }

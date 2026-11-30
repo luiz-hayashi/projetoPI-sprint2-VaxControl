@@ -57,11 +57,36 @@ ELSE 'Sensor mudou para status "Inativo"' END AS descricao
 FROM leitura l 
 LEFT JOIN sensor s ON l.id_sensor = s.id 
 LEFT JOIN camara c ON s.id_camara = c.id
-WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = '${empresaId}';`;
+WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = '${empresaId}' ORDER BY l.momento DESC;;`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
+
+
+
+
+function buscarSensor(nomeSensor) {
+  var instrucaoSql = `
+    SELECT
+      s.nome AS nomeSensor,
+      c.nome AS nomeCamara,
+      IFNULL(l.temperatura, 'Não consta') AS temperatura,
+      situacao,
+      DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i') AS momento
+    FROM leitura l
+    LEFT JOIN sensor s ON s.id = l.id_sensor
+    LEFT JOIN camara c ON s.id_camara = c.id
+    WHERE s.nome = '${nomeSensor}'
+    ORDER BY l.momento DESC;
+  `;
+
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
+
+
 
 // funcao não utilizada
 function cadastrar(empresaId, descricao) {
@@ -78,5 +103,6 @@ module.exports = {
   buscarCamaraSensor,
   listarSensores,
   listarAlertas,
+  buscarSensor,
   cadastrar
 }

@@ -20,6 +20,12 @@ router.get('/listarAlertas/:empresaId', function (req, res) {
   camaraController.listarAlertas(req, res);
 });
 
+router.get('/buscarSensor/:nomeSensor', function (req, res) {
+  camaraController.buscarSensor(req, res);
+});
+
+
+
 // função não utilizada
 router.post("/cadastrar", function (req, res) {
   camaraController.cadastrar(req, res);

@@ -171,14 +171,40 @@ IFNULL(temperatura, 'Inativo') AS temperatura,
 c.nome AS camara, 
 s.nome AS sensor, 
 DATE_FORMAT(l.momento, '%d/%m/%Y') AS dataMomento, 
-DATE_FORMAT(l.momento, '%H:%i:%s') AS horario,
+DATE_FORMAT(l.momento, '%H:%i') AS horario,
 CASE WHEN temperatura < 2 THEN 'Temperatura abaixo da margem segura'
 WHEN temperatura > 8 THEN 'Temperatura acima da margem segura'
 ELSE 'Sensor mudou para status "Inativo"' END AS descricao
 FROM leitura l 
 LEFT JOIN sensor s ON l.id_sensor = s.id 
 LEFT JOIN camara c ON s.id_camara = c.id
-WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = 1;
+WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = 1
+ORDER BY l.momento DESC;
 
 
+
+SELECT
+s.nome AS nomeSensor,
+c.nome AS nomeCamara,
+IFNULL(temperatura, 'Não consta') AS temperatura,
+situacao,
+DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
+FROM leitura l
+LEFT JOIN sensor s ON s.id = l.id_sensor
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE s.nome = 'Sensor01-A' ORDER BY l.momento DESC;
+
+
+
+SELECT 
+    s.nome AS nomeSensor, 
+    c.nome AS nomeCamara, 
+    IFNULL(l.temperatura, 'Não consta') AS temperatura, 
+    IFNULL(situacao, 'Inativo') AS situacao, 
+    IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Sem data') AS momento 
+FROM sensor s
+LEFT JOIN camara c ON s.id_camara = c.id
+LEFT JOIN leitura l ON s.id = l.id_sensor
+WHERE s.nome = 'Sensor01-A' AND TIMESTAMPDIFF(HOUR, l.momento, NOW()) <= 90
+ORDER BY l.momento DESC;
 
