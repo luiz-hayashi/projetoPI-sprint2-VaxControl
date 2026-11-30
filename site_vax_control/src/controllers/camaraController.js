@@ -51,6 +51,24 @@ function listarSensores(req, res) {
 }
 
 
+function listarAlertas(req, res) {
+  var empresaId = req.params.empresaId;
+
+  camaraModel.listarAlertas(empresaId).then((resAlertas) => {
+    if (resAlertas.length > 0) {
+      res.status(200).json(resAlertas);
+    } else {
+      res.status(204).json([]);
+    }
+  }).catch((erro) => {
+    console.log(erro);
+    console.log("Houve um erro ao buscar todos os sensores: ", erro.sqlMessage);
+    res.status(500).json(erro.sqlMessage);
+  });
+}
+
+
+
 // funcao não utilizada
 function cadastrar(req, res) {
   var descricao = req.body.descricao;
@@ -83,5 +101,6 @@ module.exports = {
   buscarCamaraPorEmpresa,
   buscarCamaraSensor,
   listarSensores,
+  listarAlertas,
   cadastrar
 }

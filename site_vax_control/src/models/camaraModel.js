@@ -44,6 +44,25 @@ WHERE id_empresa = '${empresaId}' `;
 }
 
 
+function listarAlertas(empresaId) {
+  var instrucaoSql = `SELECT 
+IFNULL(temperatura, 'Inativo') AS temperatura, 
+c.nome AS camara, 
+s.nome AS sensor, 
+DATE_FORMAT(l.momento, '%d/%m/%Y') AS dataMomento, 
+DATE_FORMAT(l.momento, '%H:%i:%s') AS horario,
+CASE WHEN temperatura < 2 THEN 'Temperatura abaixo da margem segura'
+WHEN temperatura > 8 THEN 'Temperatura acima da margem segura'
+ELSE 'Sensor mudou para status "Inativo"' END AS descricao
+FROM leitura l 
+LEFT JOIN sensor s ON l.id_sensor = s.id 
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = '${empresaId}';`;
+
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
 // funcao não utilizada
 function cadastrar(empresaId, descricao) {
 
@@ -58,5 +77,6 @@ module.exports = {
   buscarCamaraPorEmpresa,
   buscarCamaraSensor,
   listarSensores,
+  listarAlertas,
   cadastrar
 }

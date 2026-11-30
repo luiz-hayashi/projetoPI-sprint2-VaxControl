@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 
-<body>
+<body onload="mostrarAlertas()">
   <div class="container-body">
     <nav class="navegacao">
 
@@ -63,7 +63,6 @@
             <option value="B">B</option>
             <option value="C">C</option>
             <option value="D">D</option>
-
           </select>
 
           <select id="horario">
@@ -73,11 +72,25 @@
           </select>
         </div>
 
-        <div id="mensagem"></div>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Temperatura</th>
+                <th>Câmara</th>
+                <th>Sensor</th>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Descrição</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
       </main>
 
     </main>
-
     <script>
       // Função que mostra os alertas
       function mostrarAlertas() {
@@ -86,162 +99,109 @@
         let camara = document.getElementById("camara").value;
 
         // Pega a div onde os alertas serão mostrados
-        let mensagem = document.getElementById("mensagem");
+        let tabela = document.querySelector("tbody");
 
-        // Se escolher todas as câmaras, mostra os dois alertas
-        if (camara == "Todas") {
+        // pega o id da empresa sessão
+        var empresaId = sessionStorage.ID_EMPRESA;
 
-          mensagem.innerHTML = `
-          <table>
- <tr>
-    <th>Temperatura</th>
-    <th>Câmara</th>
-    <th>Sensor</th>
-    <th>Data</th>
-    <th>Horário</th>
-    <th>Descrição</th>
-  </tr>
 
-  <tr>
-    <td>1 °C</td>
-    <td>A</td>
-    <td>Sensor01-A</td>
-    <td>10/10/2026</td>
-    <td>12:45</td>
-    <td>Temperatura abaixo da margem segura</td>
-    </tr>
-    
-    <tr>
-      <td>10 °C</td>
-      <td>A</td>
-      <td>Sensor02-A</td>
-      <td>10/10/2026</td>
-      <td>12:45</td>
-      <td>Temperatura acima da margem segura</td>
-      </tr>
-      
-      <tr>
-        <td>Inativo</td>
-        <td>B</td>
-        <td>Sensor04-B</td>
-        <td>10/10/2026</td>
-        <td>12:40</td>
-        <td>Sensor mudou para status "Inativo"</td>
-      </tr>
-      <tr>
-        <td>1 °C</td>
-        <td>B</td>
-        <td>Sensor02-B</td>
-    <td>10/10/2026</td>
-    <td>12:40</td>
-    <td>Temperatura abaixo da margem segura</td>
-  </tr>
-
-  <tr>
-    <td>-1 °C</td>
-    <td>A</td>
-    <td>Sensor01-A</td>
-    <td>10/10/2026</td>
-    <td>12:35</td>
-    <td>Temperatura abaixo da margem segura</td>
-    </tr>
-
-    <tr>
-      <td>10 °C</td>
-      <td>D</td>
-      <td>Sensor02-D</td>
-      <td>10/10/2026</td>
-      <td>12:30</td>
-      <td>Temperatura acima da margem segura</td>
-    </tr>
-
-    
-    
-    <tr>
-      <td>Inativo</td>
-      <td>C</td>
-      <td>Sensor04-C</td>
-      <td>10/10/2026</td>
-      <td>12:00</td>
-      <td>Sensor mudou para status "Inativo"</td>
-      </tr>
-      
-      <tr>
-        <td>Inativo</td>
-        <td>D</td>
-        <td>Sensor04-D</td>
-        <td>10/10/2026</td>
-        <td>12:00</td>
-        <td>Sensor mudou para status "Inativo"</td>
-        </tr>
-      <tr>
-        <td>Inativo</td>
-        <td>A</td>
-        <td>Sensor04-A</td>
-        <td>10/10/2026</td>
-        <td>11:30</td>
-        <td>Sensor mudou para status "Inativo"</td>
-      </tr>
-        </table>
-        `;
-        
-        // Se escolher a câmara 2AB, mostra somente seu alerta
-      } else if (camara == "2AB") {
-
-          mensagem.innerHTML = `
-          <table>
-            <tr>
-              <th>Temperatura</th>
-              <th>Câmara</th>
-              <th>Sensor</th>
-              <th>Data</th>
-              <th>Horário</th>
-              <th>Descrição</th>
-            </tr>
-
-            <tr>
-              <td>1 °C</td>
-              <td>2AB</td>
-              <td>Sensor1</td>
-              <td>10/10/2026</td>
-              <td>12:45</td>
-              <td>Sensor mudou para status inativo</td>
-            </tr>
-          </table>
-        `;
-
-          // Se escolher a câmara 3DC, mostra somente seu alerta
-        } else if (camara == "3DC") {
-
-          mensagem.innerHTML = `
-          <table>
-            <tr>
-              <th>Temperatura</th>
-              <th>Câmara</th>
-              <th>Sensor</th>
-              <th>Data</th>
-              <th>Horário</th>
-              <th>Descrição</th>
-            </tr>
-
-            <tr>
-              <td>10 °C</td>
-              <td>3DC</td>
-              <td>Sensor2</td>
-              <td>10/10/2026</td>
-              <td>01:20</td>
-              <td>Acima da margem segura</td>
-            </tr>
-          </table>
-        `;
+        // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E QUANTIDADE DE SENSORES
+        fetch(`/camara/listarAlertas/${empresaId}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json"
+          }
         }
+        ).then(function (resposta) {
+          console.log("ESTOU NO THEN DO entra listarAlertas()!")
+
+          if (resposta.ok) {
+            console.log(resposta);
+            resposta.json().then(json => {
+
+              for (let i = 0; i < json.length; i++) {
+
+                let temperatura = json[i].temperatura;
+
+                if (temperatura != 'Inativo') {
+                  temperatura = `${json[i].temperatura} °C`;
+                }
+
+                tabela.innerHTML += ` 
+             <tr>
+              <td>${temperatura}</td>
+              <td>${json[i].camara}</td>
+              <td>${json[i].sensor}</td>
+              <td>${json[i].dataMomento}</td>
+              <td>${json[i].horario}</td>
+              <td>${json[i].descricao}</td>
+              </tr>`;
+
+              }
+
+            });
+
+          } else {
+            console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+
+            resposta.text().then(texto => {
+              console.error(texto);
+              // finalizarAguardar(texto);
+            });
+          }
+
+        }).catch(function (erro) {
+          console.log(erro);
+        })
+
+        //         // Se escolher todas as câmaras, mostra os dois alertas
+        //         if (camara == "Todasa") {
+
+        //           tabela.innerHTML = `
+        //           <table>
+        //  <tr>
+        //     <th>Temperatura</th>
+        //     <th>Câmara</th>
+        //     <th>Sensor</th>
+        //     <th>Data</th>
+        //     <th>Horário</th>
+        //     <th>Descrição</th>
+        //   </tr>
+        //         </table>
+        //         `;
+
+        //           // Se escolher a câmara 2AB, mostra somente seu alerta
+        //         } else if (camara == "A") {
+
+        //           tabela.innerHTML = `
+        //           <table>
+        //             <tr>
+        //               <th>Temperatura</th>
+        //               <th>Câmara</th>
+        //               <th>Sensor</th>
+        //               <th>Data</th>
+        //               <th>Horário</th>
+        //               <th>Descrição</th>
+        //             </tr>
+
+        //             <tr>
+        //               <td>1 °C</td>
+        //               <td>2AB</td>
+        //               <td>Sensor1</td>
+        //               <td>10/10/2026</td>
+        //               <td>12:45</td>
+        //               <td>Sensor mudou para status inativo</td>
+        //             </tr>
+        //           </table> `;
+
+        //           // Se escolher a câmara 3DC, mostra somente seu alerta
+        //         } else if (camara == "D") {
+
+        //           tabela.innerHTML = `
+        //         `;
+        //         }
       }
 
-      // Executa a função quando a câmara for alterada
-      document.getElementById("camara").onchange = mostrarAlertas;
-
-      // Mostra os alertas assim que a página abrir
-      mostrarAlertas();
     </script>
 
 </body>
