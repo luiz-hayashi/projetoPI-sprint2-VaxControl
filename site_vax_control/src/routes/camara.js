@@ -9,7 +9,7 @@ router.get("/:empresaId", function (req, res) {
 
 
 router.get('/listarCamaras/:empresaId', function (req, res) {
-  camaraController.buscarCamaraSensor(req, res);
+  camaraController.listarCamara(req, res);
 });
 
 router.get('/listarSensores/:empresaId', function (req, res) {
@@ -24,7 +24,13 @@ router.get('/buscarSensor/:empresaId/:nomeSensor', function (req, res) {
   camaraController.buscarSensor(req, res);
 });
 
+router.get('/buscarCamara/:empresaId/:nomeCamara', function (req, res) {
+  camaraController.buscarCamara(req, res);
+});
 
+router.get('/buscarSensoresPorCamara/:empresaId/:nomeCamara', function (req, res) {
+  camaraController.buscarSensoresPorCamara(req, res);
+});
 
 
 // função não utilizada

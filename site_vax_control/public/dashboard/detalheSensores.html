@@ -200,26 +200,26 @@
               <td>${json[i].momento}</td>
             </tr>`;
 
+        }
+
+        // GRAFICO DE TEMPERATURA
+        const ctx = document.getElementById('grafico-detalhes');
+
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['12:20', '12:25', '12:30', '12:35', '12:40', '12:45'],
+            datasets: [{
+              label: 'Medida capturada',
+              data: [4, 4, 3, 2, 2, 1],
+              borderWidth: 1
+            }]
+          }, options: { /*Honestamente, essas options só servem para o gráfico funcionar com o CSS e preencher o card. Puramente responsividade*/
+            maintainAspectRatio: false
           }
-          
-          // GRAFICO DE TEMPERATURA
-          const ctx = document.getElementById('grafico-detalhes');
+        });
 
-          new Chart(ctx, {
-            type: 'line',
-            data: {
-              labels: ['12:20', '12:25', '12:30', '12:35', '12:40', '12:45'],
-              datasets: [{
-                label: 'Medida capturada',
-                data: [4, 4, 3, 2, 2, 1],
-                borderWidth: 1
-              }]
-            }, options: { /*Honestamente, essas options só servem para o gráfico funcionar com o CSS e preencher o card. Puramente responsividade*/
-              maintainAspectRatio: false
-            }
-          });
 
-        
       });
 
     } else if (resposta.status == 204) {

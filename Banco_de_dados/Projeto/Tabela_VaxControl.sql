@@ -211,10 +211,26 @@ ORDER BY l.momento DESC;
 
 
 SELECT 
-COUNT(*) qtdSensores 
+c.nome AS camara,
+COUNT(s.id) AS qtdSensores,
+COUNT(CASE WHEN s.situacao = 'Ativo' THEN 1 END) AS qtdAtivos,
+COUNT(CASE WHEN s.situacao = 'Inativo' THEN 1 END) AS qtdInativos
 FROM camara c
-JOIN sensor s ON c.id = s.id_camara
-WHERE id_empresa = 1
-GROUP BY c.nome 
+LEFT JOIN sensor s ON c.id = s.id_camara
+WHERE c.id_empresa = 1 AND c.nome = 'Câmara A'
+GROUP BY c.id, c.nome
 ORDER BY c.nome;
+
+
+SELECT
+s.nome AS nomeSensor,
+IFNULL(temperatura, 'Não consta') AS temperatura,
+situacao,
+DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
+FROM leitura l
+LEFT JOIN sensor s ON s.id = l.id_sensor
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE c.nome = 'Câmara A' AND id_empresa = 1
+ORDER BY l.momento DESC;
+
 

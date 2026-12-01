@@ -10,11 +10,11 @@ function buscarCamaraPorEmpresa(empresaId) {
 
 
 
-function buscarCamaraSensor(empresaId) {
+function listarCamara(empresaId) {
 
   var instrucaoSql = `SELECT 
   c.id,
-c.nome,
+c.nome AS nomeCamara,
 COUNT(*) AS qtdSensores
 FROM camara c
 JOIN sensor s ON c.id = s.id_camara
@@ -57,7 +57,7 @@ ELSE 'Sensor mudou para status "Inativo"' END AS descricao
 FROM leitura l 
 LEFT JOIN sensor s ON l.id_sensor = s.id 
 LEFT JOIN camara c ON s.id_camara = c.id
-WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = '${empresaId}' ORDER BY l.momento DESC;;`;
+WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = '${empresaId}' ORDER BY l.momento DESC;`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
@@ -86,6 +86,43 @@ function buscarSensor(empresaId, nomeSensor) {
 }
 
 
+function buscarCamara(empresaId, nomeCamara) {
+  var instrucaoSql = `
+    SELECT 
+c.nome AS NomeCamara,
+COUNT(s.id) AS qtdSensores,
+COUNT(CASE WHEN s.situacao = 'Ativo' THEN 1 END) AS qtdAtivos,
+COUNT(CASE WHEN s.situacao = 'Inativo' THEN 1 END) AS qtdInativos
+FROM camara c
+LEFT JOIN sensor s ON c.id = s.id_camara
+WHERE c.id_empresa = '${empresaId}' AND c.nome = '${nomeCamara}'
+GROUP BY c.id, c.nome
+ORDER BY c.nome;
+  `;
+
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
+function buscarSensoresPorCamara(empresaId, nomeCamara) {
+  var instrucaoSql = `
+    SELECT
+s.nome AS nomeSensor,
+IFNULL(temperatura, 'Não consta') AS temperatura,
+situacao,
+DATE_FORMAT(momento, '%d/%m/%Y - %H:%i') momento
+FROM leitura l
+LEFT JOIN sensor s ON s.id = l.id_sensor
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE c.nome = '${nomeCamara}' AND id_empresa = '${empresaId}'
+ORDER BY l.momento DESC;
+;
+  `;
+
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
 
 
 // funcao não utilizada
@@ -100,9 +137,11 @@ function cadastrar(empresaId, descricao) {
 
 module.exports = {
   buscarCamaraPorEmpresa,
-  buscarCamaraSensor,
+  listarCamara,
   listarSensores,
   listarAlertas,
   buscarSensor,
+  buscarCamara,
+  buscarSensoresPorCamara,
   cadastrar
 }

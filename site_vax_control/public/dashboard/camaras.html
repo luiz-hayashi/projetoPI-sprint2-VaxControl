@@ -108,7 +108,8 @@
 
 </html>
 <script>
-  function verDetalhesCamara(camaraId) {
+  function verDetalhesCamara(nomeCamara) {
+    sessionStorage.NOME_CAMARA = nomeCamara;
     window.location.href = 'detalhesCamara.html';
   }
 
@@ -137,9 +138,9 @@
 
           tabela.innerHTML += ` 
             <tr>
-              <td>${json[i].nome}</td>
+              <td>${json[i].nomeCamara}</td>
               <td>${json[i].qtdSensores}</td>
-              <td class="td-botao"><button class="detalhes" onclick="verDetalhesCamara(${json[i].id})">Ver detalhes</button></td>
+              <td class="td-botao"><button class="detalhes" onclick="verDetalhesCamara('${json[i].nomeCamara}')">Ver detalhes</button></td>
             </tr>
           
           `;
