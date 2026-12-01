@@ -7,27 +7,7 @@
 }
 
 .container {
-    margin: 10px;
-}
-
-.box-user {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.alinhar {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-.foto-perfil {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
+    padding: 0px 50px;
 }
 
 .filtros {

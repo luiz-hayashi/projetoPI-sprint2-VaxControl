@@ -96,8 +96,7 @@ COUNT(CASE WHEN s.situacao = 'Inativo' THEN 1 END) AS qtdInativos
 FROM camara c
 LEFT JOIN sensor s ON c.id = s.id_camara
 WHERE c.id_empresa = '${empresaId}' AND c.nome = '${nomeCamara}'
-GROUP BY c.id, c.nome
-ORDER BY c.nome;
+GROUP BY c.id, c.nome;
   `;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);

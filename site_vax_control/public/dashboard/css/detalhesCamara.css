@@ -3,9 +3,11 @@ body {
     font-family: 'Inter', sans-serif;
 }
 
-main {
-    margin: 0px 20px;
+
+.container {
+    padding: 0px 50px;
 }
+
 
 /*
 mesma tag body do HTML, mexe com toda a estrutura visível, 
@@ -72,21 +74,25 @@ define a distância que ele vai ficar na margem geral da tela.
     position: relative;
     z-index: 1;
     top: 20px;
-    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    gap: 20px;
+    color: #718296;
+    font-weight: 700;
+    margin-left: auto;
+
+
 }
 
 .icone-usuario img {
-    font-size: 15px;
+    width: 35px;
 
 }
 
 .usuario img {
-    width: 40px;
     height: 40px;
     object-fit: contain;
+    width: 35px;
 }
-
-
 
 .cabecalho {
     position: relative;

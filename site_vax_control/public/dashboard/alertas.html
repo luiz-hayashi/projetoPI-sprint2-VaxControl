@@ -53,155 +53,158 @@
     </nav>
 
     <main>
-      <h1>Histórico de Alertas</h1>
 
-      <div class="filtros">
-        <select id="camara">
-          <option value="Todas">Todas as câmaras</option>
-          <option value="A">A</option>
-          <option value="B">B</option>
-          <option value="C">C</option>
-          <option value="D">D</option>
-        </select>
-
-        <select id="horario">
-          <option value="24">24 Horas</option>
-          <option value="12">12 Horas</option>
-          <option value="ultimaHora">Última Hora</option>
-        </select>
+      <div class="box-user">
+        <span class="alinhar">
+          <p id="perfil_b">Admin</p>
+          <img class="user foto-perfil" src="dashboard-img/perfil.png" alt="foto de perfil do usuario">
+        </span>
       </div>
+      <div class="container">
 
-      <div>
-        <table>
-          <thead>
-            <tr>
-              <th>Temperatura</th>
-              <th>Câmara</th>
-              <th>Sensor</th>
-              <th>Data</th>
-              <th>Horário</th>
-              <th>Descrição</th>
-            </tr>
-          </thead>
-          <tbody>
-          </tbody>
-        </table>
+        <h1>Histórico de Alertas</h1>
+
+        <div class="filtros">
+          <select id="camara">
+            <option value="Todas">Todas as câmaras</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+
+          <select id="horario">
+            <option value="24">24 Horas</option>
+            <option value="12">12 Horas</option>
+            <option value="ultimaHora">Última Hora</option>
+          </select>
+        </div>
+
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Temperatura</th>
+                <th>Câmara</th>
+                <th>Sensor</th>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Descrição</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
 
     </main>
+    <script src="../js/sessao.js" defer></script>
     <script>
-      // Função que mostra os alertas
-      function mostrarAlertas() {
+    // Função que mostra os alertas
+    function mostrarAlertas() {
 
-        // Pega a câmara escolhida no select
-        let camara = document.getElementById("camara").value;
+    // Pega a câmara escolhida no select
+    let camara = document.getElementById("camara").value;
 
-        // Pega a div onde os alertas serão mostrados
-        let tabela = document.querySelector("tbody");
+    // Pega a div onde os alertas serão mostrados
+    let tabela = document.querySelector("tbody");
 
-        // pega o id da empresa sessão
-        var empresaId = sessionStorage.ID_EMPRESA;
+    // pega o id da empresa sessão
+    var empresaId = sessionStorage.ID_EMPRESA;
 
 
-        // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E QUANTIDADE DE SENSORES
-        fetch(`/camara/listarAlertas/${empresaId}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
-        ).then(function (resposta) {
-          console.log("ESTOU NO THEN DO entra listarAlertas()!")
+    // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E QUANTIDADE DE SENSORES
+    fetch(`/camara/listarAlertas/${empresaId}`, {
+    method: "GET",
+    headers: {
+    "Content-Type": "application/json"
+    }
+    }
+    ).then(function (resposta) {
+    console.log("ESTOU NO THEN DO entra listarAlertas()!")
 
-          if (resposta.ok) {
-            console.log(resposta);
-            resposta.json().then(json => {
+    if (resposta.ok) {
+    console.log(resposta);
+    resposta.json().then(json => {
 
-              for (let i = 0; i < json.length; i++) {
+    for (let i = 0; i < json.length; i++) { let temperatura=json[i].temperatura; if (temperatura !='Inativo' ) {
+      temperatura=`${json[i].temperatura} °C`; } tabela.innerHTML +=` <tr>
+      <td>${temperatura}</td>
+      <td>${json[i].camara}</td>
+      <td>${json[i].sensor}</td>
+      <td>${json[i].dataMomento}</td>
+      <td>${json[i].horario}</td>
+      <td>${json[i].descricao}</td>
+      </tr>`;
 
-                let temperatura = json[i].temperatura;
-
-                if (temperatura != 'Inativo') {
-                  temperatura = `${json[i].temperatura} °C`;
-                }
-
-                tabela.innerHTML += ` 
-             <tr>
-              <td>${temperatura}</td>
-              <td>${json[i].camara}</td>
-              <td>${json[i].sensor}</td>
-              <td>${json[i].dataMomento}</td>
-              <td>${json[i].horario}</td>
-              <td>${json[i].descricao}</td>
-              </tr>`;
-
-              }
-
-            });
-
-          } else {
-            console.log("Houve um erro ao tentar encontrar as camaras e sensores");
-
-            resposta.text().then(texto => {
-              console.error(texto);
-              // finalizarAguardar(texto);
-            });
-          }
-
-        }).catch(function (erro) {
-          console.log(erro);
-        })
-
-        //         // Se escolher todas as câmaras, mostra os dois alertas
-        //         if (camara == "Todasa") {
-
-        //           tabela.innerHTML = `
-        //           <table>
-        //  <tr>
-        //     <th>Temperatura</th>
-        //     <th>Câmara</th>
-        //     <th>Sensor</th>
-        //     <th>Data</th>
-        //     <th>Horário</th>
-        //     <th>Descrição</th>
-        //   </tr>
-        //         </table>
-        //         `;
-
-        //           // Se escolher a câmara 2AB, mostra somente seu alerta
-        //         } else if (camara == "A") {
-
-        //           tabela.innerHTML = `
-        //           <table>
-        //             <tr>
-        //               <th>Temperatura</th>
-        //               <th>Câmara</th>
-        //               <th>Sensor</th>
-        //               <th>Data</th>
-        //               <th>Horário</th>
-        //               <th>Descrição</th>
-        //             </tr>
-
-        //             <tr>
-        //               <td>1 °C</td>
-        //               <td>2AB</td>
-        //               <td>Sensor1</td>
-        //               <td>10/10/2026</td>
-        //               <td>12:45</td>
-        //               <td>Sensor mudou para status inativo</td>
-        //             </tr>
-        //           </table> `;
-
-        //           // Se escolher a câmara 3DC, mostra somente seu alerta
-        //         } else if (camara == "D") {
-
-        //           tabela.innerHTML = `
-        //         `;
-        //         }
       }
 
-    </script>
+      });
+
+      } else {
+      console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+
+      resposta.text().then(texto => {
+      console.error(texto);
+      // finalizarAguardar(texto);
+      });
+      }
+
+      }).catch(function (erro) {
+      console.log(erro);
+      })
+
+      // // Se escolher todas as câmaras, mostra os dois alertas
+      // if (camara == "Todasa") {
+
+      // tabela.innerHTML = `
+      // <table>
+        // <tr>
+          // <th>Temperatura</th>
+          // <th>Câmara</th>
+          // <th>Sensor</th>
+          // <th>Data</th>
+          // <th>Horário</th>
+          // <th>Descrição</th>
+          // </tr>
+        // </table>
+      // `;
+
+      // // Se escolher a câmara 2AB, mostra somente seu alerta
+      // } else if (camara == "A") {
+
+      // tabela.innerHTML = `
+      // <table>
+        // <tr>
+          // <th>Temperatura</th>
+          // <th>Câmara</th>
+          // <th>Sensor</th>
+          // <th>Data</th>
+          // <th>Horário</th>
+          // <th>Descrição</th>
+          // </tr>
+
+        // <tr>
+          // <td>1 °C</td>
+          // <td>2AB</td>
+          // <td>Sensor1</td>
+          // <td>10/10/2026</td>
+          // <td>12:45</td>
+          // <td>Sensor mudou para status inativo</td>
+          // </tr>
+        // </table> `;
+
+      // // Se escolher a câmara 3DC, mostra somente seu alerta
+      // } else if (camara == "D") {
+
+      // tabela.innerHTML = `
+      // `;
+      // }
+      }
+
+      </script>
 
 </body>
 
