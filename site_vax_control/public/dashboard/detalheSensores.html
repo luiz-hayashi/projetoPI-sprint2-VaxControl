@@ -152,6 +152,7 @@
   // pega o nome da camara e do sensor sessão
   var sensorVar = sessionStorage.NOME_SENSOR;
   var camaraVar = sessionStorage.NOME_CAMARA;
+  var empresaId = sessionStorage.ID_EMPRESA;
 
 
   function verDetalhesCamara(camaraId) {
@@ -165,7 +166,7 @@
 
 
   // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E SENSORES
-  fetch(`/camara/buscarSensor/${sensorVar}`, {
+  fetch(`/camara/buscarSensor/${empresaId}/${sensorVar}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json"
@@ -176,23 +177,20 @@
     if (resposta.status == 200) {
       resposta.json().then(json => {
 
-        var ultimaLeitura = json[0];
-
         kpis.innerHTML = ` 
           <div class="card-kpi-detalhes">
             <span class="titulo-kpi-detalhes">STATUS:</span>
-            <span class="texto-kpi-detalhes">${ultimaLeitura.situacao}</span>
+            <span class="texto-kpi-detalhes">${json[0].situacao}</span>
           </div>
           <div class="card-kpi-detalhes">
             <span class="titulo-kpi-detalhes">CÂMARA:</span>
-            <span class="texto-kpi-detalhes">${ultimaLeitura.nomeCamara}</span>
+            <span class="texto-kpi-detalhes">${json[0].nomeCamara}</span>
           </div>
           <div class="card-kpi-detalhes">
             <span class="titulo-kpi-detalhes">ÚLTIMA LEITURA:</span>
-            <span class="texto-kpi-detalhes">${ultimaLeitura.temperatura}°C</span>
-            <span class="texto-kpi-detalhes">${ultimaLeitura.momento}</span>
-          </div>
-        `;
+            <span class="texto-kpi-detalhes">${json[0].temperatura}°C</span>
+            <span class="texto-kpi-detalhes">${json[0].momento}</span>
+          </div>`;
 
         historico.innerHTML = "";
         for (let i = 0; i < json.length; i++) {
@@ -202,6 +200,8 @@
               <td>${json[i].momento}</td>
             </tr>`;
 
+          }
+          
           // GRAFICO DE TEMPERATURA
           const ctx = document.getElementById('grafico-detalhes');
 
@@ -219,7 +219,7 @@
             }
           });
 
-        }
+        
       });
 
     } else if (resposta.status == 204) {

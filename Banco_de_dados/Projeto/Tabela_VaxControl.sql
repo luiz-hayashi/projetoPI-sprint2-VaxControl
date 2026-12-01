@@ -192,7 +192,8 @@ DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
 FROM leitura l
 LEFT JOIN sensor s ON s.id = l.id_sensor
 LEFT JOIN camara c ON s.id_camara = c.id
-WHERE s.nome = 'Sensor01-A' ORDER BY l.momento DESC;
+WHERE s.nome = 'Sensor01-A' AND id_empresa = 1
+ORDER BY l.momento DESC;
 
 
 
@@ -207,4 +208,13 @@ LEFT JOIN camara c ON s.id_camara = c.id
 LEFT JOIN leitura l ON s.id = l.id_sensor
 WHERE s.nome = 'Sensor01-A' AND TIMESTAMPDIFF(HOUR, l.momento, NOW()) <= 90
 ORDER BY l.momento DESC;
+
+
+SELECT 
+COUNT(*) qtdSensores 
+FROM camara c
+JOIN sensor s ON c.id = s.id_camara
+WHERE id_empresa = 1
+GROUP BY c.nome 
+ORDER BY c.nome;
 

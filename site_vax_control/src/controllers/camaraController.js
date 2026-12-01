@@ -70,8 +70,9 @@ function listarAlertas(req, res) {
 
 function buscarSensor(req, res) {
   var nomeSensor = req.params.nomeSensor;
+  var empresaId = req.params.empresaId;
 
-  camaraModel.buscarSensor(nomeSensor).then((resBuscarSensor) => {
+  camaraModel.buscarSensor(empresaId, nomeSensor).then((resBuscarSensor) => {
     if (resBuscarSensor.length > 0) {
       res.status(200).json(resBuscarSensor);
     } else {

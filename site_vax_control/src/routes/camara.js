@@ -20,9 +20,10 @@ router.get('/listarAlertas/:empresaId', function (req, res) {
   camaraController.listarAlertas(req, res);
 });
 
-router.get('/buscarSensor/:nomeSensor', function (req, res) {
+router.get('/buscarSensor/:empresaId/:nomeSensor', function (req, res) {
   camaraController.buscarSensor(req, res);
 });
+
 
 
 

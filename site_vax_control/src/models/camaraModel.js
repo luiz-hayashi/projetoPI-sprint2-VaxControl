@@ -66,7 +66,7 @@ WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = 
 
 
 
-function buscarSensor(nomeSensor) {
+function buscarSensor(empresaId, nomeSensor) {
   var instrucaoSql = `
     SELECT
       s.nome AS nomeSensor,
@@ -77,7 +77,7 @@ function buscarSensor(nomeSensor) {
     FROM leitura l
     LEFT JOIN sensor s ON s.id = l.id_sensor
     LEFT JOIN camara c ON s.id_camara = c.id
-    WHERE s.nome = '${nomeSensor}'
+    WHERE s.nome = '${nomeSensor}' AND id_empresa = '${empresaId}'
     ORDER BY l.momento DESC;
   `;
 
