@@ -162,7 +162,7 @@ ORDER BY c.nome;
 
 SELECT
 s.id,
-s.nome AS sensor,
+s.nome AS nomeSensor,
 situacao,
 c.nome AS camara
 FROM
@@ -173,32 +173,33 @@ WHERE id_empresa = 1;
 
 
 SELECT 
-IFNULL(temperatura, 'Inativo') AS temperatura, 
+IFNULL(l.temperatura, 'Inativo') AS temperatura, 
 c.nome AS camara, 
 s.nome AS sensor, 
-DATE_FORMAT(l.momento, '%d/%m/%Y') AS dataMomento, 
+DATE_FORMAT(l.momento, '%d/%m/%Y') AS momento, 
 DATE_FORMAT(l.momento, '%H:%i') AS horario,
-CASE WHEN temperatura < 2 THEN 'Temperatura abaixo da margem segura'
-WHEN temperatura > 8 THEN 'Temperatura acima da margem segura'
-ELSE 'Sensor mudou para status "Inativo"' END AS descricao
+CASE 
+WHEN l.temperatura < 2 THEN 'Temperatura abaixo da margem segura'
+WHEN l.temperatura > 8 THEN 'Temperatura acima da margem segura'
+ELSE 'Sensor mudou para status "Inativo"' 
+END AS descricao
 FROM leitura l 
 LEFT JOIN sensor s ON l.id_sensor = s.id 
 LEFT JOIN camara c ON s.id_camara = c.id
-WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = 1
+WHERE (l.temperatura IS NULL OR l.temperatura NOT BETWEEN 2 AND 8) 
+AND c.id_empresa = 1
 ORDER BY l.momento DESC;
 
-
-
-SELECT
-s.nome AS nomeSensor,
-c.nome AS nomeCamara,
-IFNULL(temperatura, 'Não consta') AS temperatura,
-situacao,
-DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
-FROM leitura l
-LEFT JOIN sensor s ON s.id = l.id_sensor
-LEFT JOIN camara c ON s.id_camara = c.id
-WHERE s.nome = 'Sensor01-A' AND id_empresa = 1
+SELECT 
+    s.nome AS nomeSensor,
+    c.nome AS nomeCamara,
+    s.situacao,
+    IFNULL(l.temperatura, 'Não consta') AS temperatura,
+    IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Não consta') AS momento
+FROM sensor s
+INNER JOIN camara c ON s.id_camara = c.id
+LEFT JOIN leitura l ON s.id = l.id_sensor
+WHERE s.nome = 'Sensor03-C' AND c.id_empresa = 1
 ORDER BY l.momento DESC;
 
 
@@ -228,14 +229,16 @@ GROUP BY c.id, c.nome;
 
 SELECT
 s.nome AS nomeSensor,
-IFNULL(temperatura, 'Não consta') AS temperatura,
-situacao,
-DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
-FROM leitura l
-LEFT JOIN sensor s ON s.id = l.id_sensor
-LEFT JOIN camara c ON s.id_camara = c.id
-WHERE c.nome = 'Câmara A' AND id_empresa = 1
+IFNULL(l.temperatura, 'Não consta') AS temperatura,
+s.situacao,
+IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Sem leitura') AS momento
+FROM camara c
+INNER JOIN sensor s ON s.id_camara = c.id
+LEFT JOIN leitura l ON s.id = l.id_sensor
+WHERE c.nome = 'Câmara A' AND c.id_empresa = 1
 ORDER BY l.momento DESC;
+
+
 
 CREATE VIEW vw_dados_sensores AS
 SELECT

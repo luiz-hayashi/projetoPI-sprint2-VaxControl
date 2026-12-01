@@ -229,28 +229,6 @@
               <td>
                 <button class="botao-detalhes" onclick="window.location.href='detalheSensores.html'">Detalhes</button>
               </td>
-            </tr>
-            <tr>
-              <td>Sensor03-D</td>
-              <td>
-                <span class="status ativo"></span>
-                Ativo
-              </td>
-              <td>D</td>
-              <td>
-                <button class="botao-detalhes" onclick="window.location.href='detalheSensores.html'">Detalhes</button>
-              </td>
-            </tr>
-            <tr>
-              <td>Sensor04-D</td>
-              <td>
-                <span class="status inativo"></span>
-                Inativo
-              </td>
-              <td>D</td>
-              <td>
-                <button class="botao-detalhes" onclick=" verDetalhesSensor() ">Detalhes</button>
-              </td> 
              </tr> -->
           </tbody>
         </table>
@@ -302,14 +280,14 @@
 
           tabela.innerHTML += ` 
           <tr>
-            <td>${json[i].sensor}</td>
+            <td>${json[i].nomeSensor}</td>
             <td>
               <span ${classe}></span>
               ${json[i].situacao}
             </td>
             <td>${json[i].camara}</td>
             <td>
-              <button class="botao-detalhes" onclick="verDetalhesSensor('${json[i].sensor}', '${json[i].camara}')">Detalhes</button>
+              <button class="botao-detalhes" onclick="verDetalhesSensor('${json[i].nomeSensor}', '${json[i].camara}')">Detalhes</button>
             </td> 
           </tr>
           `;

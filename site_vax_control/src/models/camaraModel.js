@@ -31,13 +31,13 @@ ORDER BY c.nome;`;
 function listarSensores(empresaId) {
   var instrucaoSql = `SELECT
 s.id,
-s.nome AS sensor,
+s.nome AS nomeSensor,
 situacao,
 c.nome AS camara
 FROM
 sensor s
 JOIN camara c ON s.id_camara = c.id
-WHERE id_empresa = '${empresaId}' `;
+WHERE id_empresa = ${empresaId}; `;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
@@ -46,18 +46,22 @@ WHERE id_empresa = '${empresaId}' `;
 
 function listarAlertas(empresaId) {
   var instrucaoSql = `SELECT 
-IFNULL(temperatura, 'Inativo') AS temperatura, 
+IFNULL(l.temperatura, 'Inativo') AS temperatura, 
 c.nome AS camara, 
 s.nome AS sensor, 
-DATE_FORMAT(l.momento, '%d/%m/%Y') AS dataMomento, 
-DATE_FORMAT(l.momento, '%H:%i:%s') AS horario,
-CASE WHEN temperatura < 2 THEN 'Temperatura abaixo da margem segura'
-WHEN temperatura > 8 THEN 'Temperatura acima da margem segura'
-ELSE 'Sensor mudou para status "Inativo"' END AS descricao
+DATE_FORMAT(l.momento, '%d/%m/%Y') AS momento, 
+DATE_FORMAT(l.momento, '%H:%i') AS horario,
+CASE 
+WHEN l.temperatura < 2 THEN 'Temperatura abaixo da margem segura'
+WHEN l.temperatura > 8 THEN 'Temperatura acima da margem segura'
+ELSE 'Sensor mudou para status "Inativo"' 
+END AS descricao
 FROM leitura l 
 LEFT JOIN sensor s ON l.id_sensor = s.id 
 LEFT JOIN camara c ON s.id_camara = c.id
-WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = '${empresaId}' ORDER BY l.momento DESC;`;
+WHERE (l.temperatura IS NULL OR l.temperatura NOT BETWEEN 2 AND 8) 
+AND c.id_empresa = '${empresaId}'
+ORDER BY l.momento DESC;`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
@@ -68,17 +72,18 @@ WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = 
 
 function buscarSensor(empresaId, nomeSensor) {
   var instrucaoSql = `
-    SELECT
-      s.nome AS nomeSensor,
-      c.nome AS nomeCamara,
-      IFNULL(l.temperatura, 'Não consta') AS temperatura,
-      situacao,
-      DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i') AS momento
-    FROM leitura l
-    LEFT JOIN sensor s ON s.id = l.id_sensor
-    LEFT JOIN camara c ON s.id_camara = c.id
-    WHERE s.nome = '${nomeSensor}' AND id_empresa = '${empresaId}'
-    ORDER BY l.momento DESC;
+    SELECT 
+    s.nome AS nomeSensor,
+    c.nome AS nomeCamara,
+    s.situacao,
+    IFNULL(l.temperatura, 'Não consta') AS temperatura,
+    IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Não consta') AS momento
+FROM sensor s
+INNER JOIN camara c ON s.id_camara = c.id
+LEFT JOIN leitura l ON s.id = l.id_sensor
+WHERE s.nome = '${nomeSensor}' AND c.id_empresa = ${empresaId}
+ORDER BY l.momento DESC;
+;
   `;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
@@ -107,13 +112,13 @@ function buscarSensoresPorCamara(empresaId, nomeCamara) {
   var instrucaoSql = `
     SELECT
 s.nome AS nomeSensor,
-IFNULL(temperatura, 'Não consta') AS temperatura,
-situacao,
-DATE_FORMAT(momento, '%d/%m/%Y - %H:%i') momento
-FROM leitura l
-LEFT JOIN sensor s ON s.id = l.id_sensor
-LEFT JOIN camara c ON s.id_camara = c.id
-WHERE c.nome = '${nomeCamara}' AND id_empresa = '${empresaId}'
+IFNULL(l.temperatura, 'Não consta') AS temperatura,
+s.situacao,
+IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Sem leitura') AS momento
+FROM camara c
+INNER JOIN sensor s ON s.id_camara = c.id
+LEFT JOIN leitura l ON s.id = l.id_sensor
+WHERE c.nome = '${nomeCamara}' AND c.id_empresa = '${empresaId}'
 ORDER BY l.momento DESC;
 ;
   `;
