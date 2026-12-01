@@ -123,6 +123,12 @@ INSERT INTO leitura (temperatura, id_sensor) VALUES
 (8.7, 4),
 (5.6, 4);
 
+-- Adicionando os Sensores das câmaras B, C e D 
+INSERT INTO leitura (temperatura, id_sensor) VALUES
+(5.3, 5),
+(7.4, 10),
+(3.4, 15);
+
 SELECT temperatura AS 'Temperatura',  DATE_FORMAT(momento, '%d/%m/%Y %H:%i:%s') AS 'Data e hora da leitura', 
 s.nome AS 'Identificação do sensor', c.nome AS 'Identificação da câmara',
 e.razao_social AS 'Empresa '
@@ -233,4 +239,31 @@ LEFT JOIN camara c ON s.id_camara = c.id
 WHERE c.nome = 'Câmara A' AND id_empresa = 1
 ORDER BY l.momento DESC;
 
+CREATE VIEW vw_dados_sensores AS
+SELECT
+    s.id,
+    s.nome AS sensor,
+    s.situacao,
+    c.nome AS camara,
+    e.razao_social AS empresa
+FROM sensor s
+INNER JOIN camara c
+ON s.id_camara = c.id
+INNER JOIN empresa e
+ON c.id_empresa = e.id;
 
+CREATE VIEW vw_historico_sensores AS
+SELECT
+    l.id,
+    l.temperatura,
+    l.momento,
+    s.nome AS sensor,
+    c.nome AS camara
+FROM leitura l
+JOIN sensor s
+ON l.id_sensor = s.id
+JOIN camara c
+ON s.id_camara = c.id;
+
+SELECT * FROM vw_dados_sensores;
+SELECT * FROM vw_historico_sensores;
