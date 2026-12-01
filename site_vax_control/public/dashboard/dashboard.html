@@ -58,7 +58,8 @@
     <main>
       <!-- divisoria do nome do usuario e foto  -->
       <div class="box-user">
-        <p class="user">Bem vindo(a) Admin!</p>
+        <p class="user">Bem vindo(a)</p>
+        </p>
         <span class="alinhar">
           <p id="perfil_b">Admin</p>
           <img class="user foto-perfil" src="dashboard-img/perfil.png" alt="foto de perfil do usuario">
@@ -158,7 +159,7 @@
               <option value="2" selected>Últimas 24 horas </option>
             </select>
           </div>
-          <p class="numero-kpi-alertas">10</p>
+          <p class="numero-kpi-alertas" id="qtdAlertas">10</p>
           <div class="kpi-sensor-footer">
             <div class="sensor-link">
               <a class="animacao" href="alertas.html">Visualizar alertas</a>
@@ -191,7 +192,8 @@
           <p class="titulo-alerta">Alertas recentes</p>
 
           <div class="card-alerta camara">
-            <p class="texto-card"> <a class="animacao" onclick="window.location.href='detalhesCamara.html'" class="kpi-info"> Câmara A </a> </p>
+            <p class="texto-card"> <a class="animacao" onclick="window.location.href='detalhesCamara.html'"
+                class="kpi-info"> Câmara A </a> </p>
             <p class="texto-card">Temperatura: 1°C</p>
             <p class="texto-card detalhes">Abaixo da faixa segura.</p>
             <span class="alinhar-data">
@@ -199,7 +201,8 @@
             </span>
           </div>
           <div class="card-alerta camara">
-            <p class="texto-card"> <a class="animacao" onclick="window.location.href='detalhesCamara.html'" class="kpi-info"> Câmara A </a> </p>
+            <p class="texto-card"> <a class="animacao" onclick="window.location.href='detalhesCamara.html'"
+                class="kpi-info"> Câmara A </a> </p>
             <p class="texto-card">Temperatura: 10°C</p>
             <p class="texto-card detalhes ">Acima da faixa segura</p>
             <span class="alinhar-data">
@@ -207,7 +210,9 @@
             </span>
           </div>
           <div class="card-alerta sensor">
-            <p class="titulo-card-sensor"> <a class="animacao" onclick="window.location.href='detalhesCamara.html'"> Câmara B </a> -  <a class="animacao" onclick="window.location.href='detalheSensores.html'"> Sensor 04-B </a></p>
+            <p class="titulo-card-sensor"> <a class="animacao" onclick="window.location.href='detalhesCamara.html'">
+                Câmara B </a> - <a class="animacao" onclick="window.location.href='detalheSensores.html'"> Sensor 04-B
+              </a></p>
             <p class="texto-card">Sensor mudou para status "Inativo"</p>
             <p class="texto-card detalhes ">Sensor localizado na câmara B</p>
             <span class="alinhar-data">
@@ -261,4 +266,39 @@
     document.getElementById('grafico-variacao'),
     config_line
   );
+</script>
+<script>
+  var empresaId = sessionStorage.ID_EMPRESA;
+
+  fetch(`/camara/listarAlertas/${empresaId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json"
+    }
+  }
+  ).then(function (resposta) {
+    console.log("ESTOU NO THEN DO entra listarAlertas()!")
+
+    if (resposta.ok) {
+      console.log(resposta);
+      resposta.json().then(json => {
+
+        document.getElementById('qtdAlertas').textContent = json.length;
+
+      });
+
+    } else {
+      console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+
+      resposta.text().then(texto => {
+        console.error(texto);
+        // finalizarAguardar(texto);
+      });
+    }
+
+  }).catch(function (erro) {
+    console.log(erro);
+  })
+
+
 </script>
