@@ -6,6 +6,8 @@
     color: white;
 }
 
+
+
 .container {
     padding: 0px 50px;
 }
@@ -46,29 +48,38 @@
     font-size: 15px;
 }
 
-
 .tabela-sensores {
     width: 100%;
     border-collapse: collapse;
-    font-size: 15px;
     color: black;
 }
 
-.tabela-sensores th,
+.tabela-sensores thead {
+    background-color: #e9ecef;
+    border-bottom: 2px solid #3498db;
+}
+
+
+.tabela-sensores th {
+    text-align: center;
+    padding: 12px 50px;
+    color: #495057;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+}
+
 .tabela-sensores td {
     padding: 10px 12px;
     text-align: center;
     font-family: 'Inter', sans-serif;
-    border-bottom: 2px solid #d8dfe5
+    padding: 12px 50px;
+    color: #495057;
+    font-weight: 600;
 }
 
-.tabela-sensores th {
-    font-size: 20px;
-    font-weight: 500;
-}
-
-.tabela-sensores tbody {
-    border-top: 2px solid #60a3f0;
+.tabela-sensores tbody tr {
+    border-bottom: 4px solid #e9ecef;
 }
 
 .status {

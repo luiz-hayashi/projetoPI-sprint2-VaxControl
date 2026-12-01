@@ -28,10 +28,11 @@ li {
     padding: 12px 50px;
     color: #495057;
     font-weight: 600;
+    font-size: 18px;
 }
 
 .tabela-camara tbody tr {
-    border-bottom: 5px solid #e9ecef;
+    border-bottom: 4px solid #e9ecef;
 }
 
 .tabela-camara td {
