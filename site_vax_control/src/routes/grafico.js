@@ -2,9 +2,14 @@ var express = require("express");
 var router = express.Router();
 
 var empresaController = require("../controllers/empresaController");
+var graficoController = require("../controllers/graficoController");
 
-router.get("/alerta", function (req, res) {
-    empresaController.graficoAlerta(req, res);
+router.get("/alerta/:empresaId", function (req, res) {
+    graficoController.graficoAlerta(req, res);
+});
+
+router.get("/:empresaId", function (req, res) {
+  camaraController.buscarCamaraPorEmpresa(req, res);
 });
 
 module.exports = router;

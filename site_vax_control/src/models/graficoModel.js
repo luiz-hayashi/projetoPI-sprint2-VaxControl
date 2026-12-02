@@ -1,3 +1,5 @@
+var database = require("../database/config");
+
 // GRAFICO DE ALERTAS DA PAGINA DASHBOARD
 function graficoAlerta(empresaId) {
   var instrucaoSql = `

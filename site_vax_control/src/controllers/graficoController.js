@@ -1,21 +1,19 @@
+var graficoModel = require("../models/graficoModel");
+
 function graficoAlerta(req, res) {
   var empresaId = req.params.empresaId;
 
-  camaraModel
-    .graficoAlerta(empresaId)
-    .then((buscarAlerta) => {
-      if (buscarAlerta.length > 0) {
-        res.status(200).json(buscarAlerta);
+  graficoModel.graficoAlerta(empresaId)
+    .then(function (resultado) {
+      if (resultado.length > 0) {
+        res.status(200).json(resultado);
       } else {
         res.status(204).json([]);
       }
     })
-    .catch((erro) => {
+    .catch(function (erro) {
       console.log(erro);
-      console.log(
-        "Houve um erro ao buscar a câmara com mais alertas: ",
-        erro.sqlMessage,
-      );
+      console.log("Houve um erro ao buscar os dados do gráfico: ", erro.sqlMessage);
       res.status(500).json(erro.sqlMessage);
     });
 }
