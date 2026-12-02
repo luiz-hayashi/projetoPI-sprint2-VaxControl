@@ -29,7 +29,7 @@
       temperatura=`${json[i].temperatura} °C`; } tabela.innerHTML +=` <tr>
       <td>${temperatura}</td>
       <td>${json[i].camara}</td>
-      <td>${json[i].sensor}</td>
+      <td>${json[i].nomeSensor}</td>
       <td>${json[i].momento}</td>
       <td>${json[i].horario}</td>
       <td>${json[i].descricao}</td>

@@ -98,7 +98,7 @@
                     historico.innerHTML += `
                     <tr>
                     <td>${json[i].nomeSensor}</td>
-                    <td>${json[i].temperatura}</td>
+                    <td>${json[i].temperatura} ºC</td>
                     <td>${json[i].momento}</td>
                     </tr>`;
                 }

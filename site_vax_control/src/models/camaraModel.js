@@ -45,23 +45,22 @@ WHERE id_empresa = ${empresaId}; `;
 
 
 function listarAlertas(empresaId) {
-  var instrucaoSql = `SELECT 
-IFNULL(l.temperatura, 'Inativo') AS temperatura, 
-c.nome AS camara, 
-s.nome AS sensor, 
-DATE_FORMAT(l.momento, '%d/%m/%Y') AS momento, 
-DATE_FORMAT(l.momento, '%H:%i') AS horario,
-CASE 
-WHEN l.temperatura < 2 THEN 'Temperatura abaixo da margem segura'
-WHEN l.temperatura > 8 THEN 'Temperatura acima da margem segura'
-ELSE 'Sensor mudou para status "Inativo"' 
-END AS descricao
-FROM leitura l 
-LEFT JOIN sensor s ON l.id_sensor = s.id 
-LEFT JOIN camara c ON s.id_camara = c.id
-WHERE (l.temperatura IS NULL OR l.temperatura NOT BETWEEN 2 AND 8) 
-AND c.id_empresa = '${empresaId}'
-ORDER BY l.momento DESC;`;
+  var instrucaoSql = `SELECT
+s.id AS idSensor, 
+a.id AS idAlerta,
+a.descricao AS descricao,
+s.nome AS nomeSensor,
+s.situacao AS situacao,
+c.nome AS camara,
+IFNULL(l.temperatura, 'Sem leitura') AS temperatura,
+IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y'), 'Sem data') AS momento,
+IFNULL(DATE_FORMAT(l.momento, '%H:%i'), 'Sem horário') AS horario
+FROM alerta AS a
+INNER JOIN sensor AS s ON a.id_sensor = s.id
+INNER JOIN camara AS c ON s.id_camara = c.id
+LEFT JOIN leitura AS l ON a.id_leitura = l.id
+WHERE c.id_empresa = ${empresaId}
+ORDER BY l.momento DESC, a.id DESC;`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
