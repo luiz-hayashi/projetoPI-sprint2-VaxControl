@@ -64,7 +64,7 @@ INSERT INTO usuario (nome, email, senha, id_empresa) VALUES
 
 INSERT INTO camara (nome, id_empresa) VALUES 
 ('Câmara A', 1),
-('Câmera B', 1),
+('Câmara B', 1),
 ('Câmara C', 1),
 ('Câmara D', 1);
 
@@ -267,3 +267,17 @@ ON s.id_camara = c.id;
 
 SELECT * FROM vw_dados_sensores;
 SELECT * FROM vw_historico_sensores;
+
+INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
+('Temperatura abaixo da margem segura (1.5°C)', 1, 5),
+('Sensor mudou para status "Inativo"', 1, 7),
+('Sensor mudou para status "Inativo"', 1, 8),
+('Sensor mudou para status "Inativo"', 1, 9),
+('Temperatura acima da margem segura (8.5°C)', 2, 15),
+('Temperatura abaixo da margem segura (1.8°C)', 3, 21),
+('Temperatura acima da margem segura (8.7°C)', 4, 26);
+
+INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
+('Sensor mudou para status "Inativo"', 1, 8);
+
+SELECT*FROM alerta ;	

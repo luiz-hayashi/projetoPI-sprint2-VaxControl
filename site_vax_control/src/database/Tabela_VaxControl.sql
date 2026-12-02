@@ -129,23 +129,6 @@ INSERT INTO leitura (temperatura, id_sensor) VALUES
 (7.4, 10),
 (3.4, 15);
 
-
-INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
--- 7 leituras problemáticas (Câmara A)
-('Temperatura abaixo da margem segura (1.5°C)', 1, 5),
-('Sensor sem leitura / Inativo', 1, 7),
-('Sensor sem leitura / Inativo', 1, 8),
-('Sensor sem leitura / Inativo', 1, 9),
-('Temperatura acima da margem segura (8.5°C)', 2, 15),
-('Temperatura abaixo da margem segura (1.8°C)', 3, 21),
-('Temperatura acima da margem segura (8.7°C)', 4, 26),
-
--- Sensores cadastrados como Inativos nas outras câmaras (sem leitura vinculada)
-('Sensor mudou para status "Inativo"', 8, NULL),
-('Sensor mudou para status "Inativo"', 12, NULL),
-('Sensor mudou para status "Inativo"', 16, NULL);
-
-
 SELECT temperatura AS 'Temperatura',  DATE_FORMAT(momento, '%d/%m/%Y %H:%i:%s') AS 'Data e hora da leitura', 
 s.nome AS 'Identificação do sensor', c.nome AS 'Identificação da câmara',
 e.razao_social AS 'Empresa '
@@ -179,7 +162,7 @@ ORDER BY c.nome;
 
 SELECT
 s.id,
-s.nome AS nomeSensor,
+s.nome AS sensor,
 situacao,
 c.nome AS camara
 FROM
@@ -189,35 +172,33 @@ WHERE id_empresa = 1;
 
 
 
--- SELECT 
--- IFNULL(l.temperatura, 'Inativo') AS temperatura, 
--- c.nome AS camara, 
--- s.nome AS sensor, 
--- DATE_FORMAT(l.momento, '%d/%m/%Y') AS momento, 
--- DATE_FORMAT(l.momento, '%H:%i') AS horario,
--- CASE 
--- WHEN l.temperatura < 2 THEN 'Temperatura abaixo da margem segura'
--- WHEN l.temperatura > 8 THEN 'Temperatura acima da margem segura'
--- ELSE 'Sensor mudou para status "Inativo"' 
--- END AS descricao
--- FROM leitura l 
--- LEFT JOIN sensor s ON l.id_sensor = s.id 
--- LEFT JOIN camara c ON s.id_camara = c.id
--- WHERE (l.temperatura IS NULL OR l.temperatura NOT BETWEEN 2 AND 8) 
--- AND c.id_empresa = 1
--- ORDER BY l.momento DESC;
-
-
 SELECT 
-    s.nome AS nomeSensor,
-    c.nome AS nomeCamara,
-    s.situacao,
-    IFNULL(l.temperatura, 'Não consta') AS temperatura,
-    IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Não consta') AS momento
-FROM sensor s
-INNER JOIN camara c ON s.id_camara = c.id
-LEFT JOIN leitura l ON s.id = l.id_sensor
-WHERE s.nome = 'Sensor03-C' AND c.id_empresa = 1
+IFNULL(temperatura, 'Inativo') AS temperatura, 
+c.nome AS camara, 
+s.nome AS sensor, 
+DATE_FORMAT(l.momento, '%d/%m/%Y') AS dataMomento, 
+DATE_FORMAT(l.momento, '%H:%i') AS horario,
+CASE WHEN temperatura < 2 THEN 'Temperatura abaixo da margem segura'
+WHEN temperatura > 8 THEN 'Temperatura acima da margem segura'
+ELSE 'Sensor mudou para status "Inativo"' END AS descricao
+FROM leitura l 
+LEFT JOIN sensor s ON l.id_sensor = s.id 
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE (temperatura IS NULL OR temperatura NOT BETWEEN 2 AND 8) AND id_empresa = 1
+ORDER BY l.momento DESC;
+
+
+
+SELECT
+s.nome AS nomeSensor,
+c.nome AS nomeCamara,
+IFNULL(temperatura, 'Não consta') AS temperatura,
+situacao,
+DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
+FROM leitura l
+LEFT JOIN sensor s ON s.id = l.id_sensor
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE s.nome = 'Sensor01-A' AND id_empresa = 1
 ORDER BY l.momento DESC;
 
 
@@ -243,21 +224,20 @@ COUNT(CASE WHEN s.situacao = 'Inativo' THEN 1 END) AS qtdInativos
 FROM camara c
 LEFT JOIN sensor s ON c.id = s.id_camara
 WHERE c.id_empresa = 1 AND c.nome = 'Câmara A'
-GROUP BY c.id, c.nome;
+GROUP BY c.id, c.nome
+ORDER BY c.nome;
 
 
 SELECT
 s.nome AS nomeSensor,
-IFNULL(l.temperatura, 'Não consta') AS temperatura,
-s.situacao,
-IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Sem leitura') AS momento
-FROM camara c
-INNER JOIN sensor s ON s.id_camara = c.id
-LEFT JOIN leitura l ON s.id = l.id_sensor
-WHERE c.nome = 'Câmara A' AND c.id_empresa = 1
+IFNULL(temperatura, 'Não consta') AS temperatura,
+situacao,
+DATE_FORMAT(momento, '%d/%m/%Y - %h:%i') momento
+FROM leitura l
+LEFT JOIN sensor s ON s.id = l.id_sensor
+LEFT JOIN camara c ON s.id_camara = c.id
+WHERE c.nome = 'Câmara A' AND id_empresa = 1
 ORDER BY l.momento DESC;
-
-
 
 CREATE VIEW vw_dados_sensores AS
 SELECT
@@ -285,30 +265,19 @@ ON l.id_sensor = s.id
 JOIN camara c
 ON s.id_camara = c.id;
 
-
--- SELECT DE ALERTAS OFICIAL
-SELECT
-s.id AS idSensor, 
-a.id AS idAlerta,
-a.descricao AS descricao,
-s.nome AS nomeSensor,
-s.situacao AS situacao,
-c.nome AS camara,
-IFNULL(l.temperatura, 'Sem leitura') AS temperatura,
-IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y'), 'Sem data') AS momento,
-IFNULL(DATE_FORMAT(l.momento, '%H:%i'), 'Sem horário') AS horario
-FROM alerta AS a
-INNER JOIN sensor AS s ON a.id_sensor = s.id
-INNER JOIN camara AS c ON s.id_camara = c.id
-LEFT JOIN leitura AS l ON a.id_leitura = l.id
-WHERE c.id_empresa = 1
-ORDER BY l.momento DESC, a.id DESC;
-
-
-
-
 SELECT * FROM vw_dados_sensores;
 SELECT * FROM vw_historico_sensores;
 
+INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
+('Temperatura abaixo da margem segura (1.5°C)', 1, 5),
+('Sensor mudou para status "Inativo"', 1, 7),
+('Sensor mudou para status "Inativo"', 1, 8),
+('Sensor mudou para status "Inativo"', 1, 9),
+('Temperatura acima da margem segura (8.5°C)', 2, 15),
+('Temperatura abaixo da margem segura (1.8°C)', 3, 21),
+('Temperatura acima da margem segura (8.7°C)', 4, 26);
 
+INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
+('Sensor mudou para status "Inativo"', 1, 8);
 
+SELECT*FROM alerta ;	

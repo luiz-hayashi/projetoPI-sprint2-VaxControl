@@ -85,15 +85,16 @@ function alertasRecentes() {
     var recentes = alertas.slice(0, 3);
 
     if (recentes.length === 0) {
-      elementoHtml += '<p class="texto-card detalhes">Nenhum alerta recente.</p>';
+      elementoHtml += '<p class="texto-card detalhes" style="margin-left: 10px">Nenhum alerta recente.</p>';
     }
 
     for (var i = 0; i < recentes.length; i++) {
       var alerta = recentes[i];
       var camara = alerta.camara || '';
-      var sensor = alerta.sensor || '';
+      var sensor = alerta.nomeSensor || '';
+      var descricao = alerta.descricao || '';
 
-      if (alerta.temperatura === 'Inativo') {
+      if ((alerta.descricao).includes('Inativo')) {
         elementoHtml += `
           <div class="card-alerta sensor">
             <p class="titulo-card-sensor">
@@ -101,7 +102,7 @@ function alertasRecentes() {
               -
               <a class="animacao" onclick='verDetalhesSensor(${JSON.stringify(sensor)}, ${JSON.stringify(camara)})'>${sensor}</a>
             </p>
-            <p class="texto-card">${alerta.descricao}</p>
+            <p class="texto-card">${descricao}</p>
             <p class="texto-card detalhes">Sensor localizado na ${camara}</p>
             <span class="alinhar-data">
               <p class="texto-card detalhes">${alerta.momento} - ${alerta.horario}</p>
@@ -110,7 +111,7 @@ function alertasRecentes() {
       } else {
         elementoHtml += `
           <div class="card-alerta camara">
-            <p class="texto-card">
+            <p class="titulo-card-sensor">
               <a class="animacao kpi-info" onclick='verDetalhesCamara(${JSON.stringify(camara)})'>${camara}</a>
             </p>
             <p class="texto-card">Temperatura: ${alerta.temperatura}°C</p>

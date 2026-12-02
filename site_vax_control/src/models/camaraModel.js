@@ -20,7 +20,7 @@ FROM camara c
 JOIN sensor s ON c.id = s.id_camara
 WHERE id_empresa = '${empresaId}' 
 GROUP BY c.nome, c.id
-ORDER BY c.nome;`;
+ORDER BY c.nome ASC;`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
