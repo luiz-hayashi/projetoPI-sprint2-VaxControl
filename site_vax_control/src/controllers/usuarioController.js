@@ -20,7 +20,8 @@ function autenticar(req, res) {
                     if (resultadoAutenticar.length == 1) {
                         console.log(resultadoAutenticar);
 
-                        camaraModel.buscarCamaraPorEmpresa(resultadoAutenticar[0].empresaId)
+                        // CORRIGIDO: retorna a Promise para o catch do login capturar falhas
+                        return camaraModel.buscarCamaraPorEmpresa(resultadoAutenticar[0].empresaId)
                             .then((resultadoCamaras) => {
                                 // if (resultadoCamaras.length > 0) {
                                 res.json({

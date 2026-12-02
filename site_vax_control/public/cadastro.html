@@ -60,6 +60,11 @@
                                 placeholder="Digite o código de sua empresa...">
                         </div>
                         <button onclick="cadastrar()" class="botaoCadastro">FAZER CADASTRO</button>
+
+                        <!-- CORRIGIDO: gif de carregamento logo abaixo do botão -->
+                        <div id="div_aguardar">
+                            <img src="imagens/aguarde-orange.gif" alt="Carregando...">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -68,6 +73,7 @@
 </body>
 
 </html>
+<script src="./js/sessao.js"></script>
 <script>
 
     let cardErro = document.getElementById('cardErro');
@@ -117,19 +123,25 @@
             mensagemCard('O caractere "@" está alocado antes do ".com"');
         }
         else {
-            // Verificando se o código de ativação é de alguma empresa cadastrada
-            for (let i = 0; i < listaEmpresa.length; i++) {
-                let empresaAtual = listaEmpresa[i];
+            let empresaEncontrada = null;
 
-                if (empresaAtual.codigo_ativacao == codigoVar) {
-                    idEmpresaVincular = empresaAtual.id
-                    console.log("Código de ativação válido.");
+            for (let i = 0; i < listaEmpresa.length; i++) {
+                if (listaEmpresa[i].codigo_ativacao == codigoVar) {
+                    empresaEncontrada = listaEmpresa[i];
                     break;
-                } else {
-                    mensagemCard('código de ativação inválido!');
-                    finalizarAguardar();
                 }
             }
+
+            if (!empresaEncontrada) {
+                mensagemCard('código de ativação inválido!');
+                return;
+            }
+
+            idEmpresaVincular = empresaEncontrada.id;
+            console.log("Código de ativação válido.");
+
+
+            aguardar();
 
             // Enviando o valor da nova input
             fetch("/usuarios/cadastrar", {
@@ -150,21 +162,24 @@
                     console.log("resposta: ", resposta);
 
                     if (resposta.ok) {
-                        mensagemCard("Cadastro realizado com sucesso! Redirecionando para tela de Login...");
+                        finalizarAguardar("Cadastro realizado com sucesso! Redirecionando para tela de Login...");
+
+                        limparFormulario();
 
                         setTimeout(() => {
                             window.location = "login.html";
-                        }, "2000");
+                        }, 2000); 
 
-                        limparFormulario();
-                        // finalizarAguardar();
                     } else {
                         console.log("Houve um erro ao tentar realizar o cadastro!");
+                        
+                        finalizarAguardar("Houve um erro ao tentar realizar o cadastro!");
                     }
                 })
                 .catch(function (resposta) {
                     console.log(`#ERRO: ${resposta}`);
-                    // finalizarAguardar();
+                    
+                    finalizarAguardar("Houve um erro ao tentar realizar o cadastro.");
                 });
 
             return false;

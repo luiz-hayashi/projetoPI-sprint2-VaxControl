@@ -190,6 +190,7 @@ WHERE (l.temperatura IS NULL OR l.temperatura NOT BETWEEN 2 AND 8)
 AND c.id_empresa = 1
 ORDER BY l.momento DESC;
 
+
 SELECT 
     s.nome AS nomeSensor,
     c.nome AS nomeCamara,
@@ -226,6 +227,7 @@ FROM camara c
 LEFT JOIN sensor s ON c.id = s.id_camara
 WHERE c.id_empresa = 1 AND c.nome = 'Câmara A'
 GROUP BY c.id, c.nome;
+
 
 SELECT
 s.nome AS nomeSensor,
@@ -266,5 +268,25 @@ ON l.id_sensor = s.id
 JOIN camara c
 ON s.id_camara = c.id;
 
+
+SELECT 
+a.descricao AS descricao,
+s.nome AS nomeSensor,
+s.situacao AS situacao,
+c.nome AS camara,
+IFNULL(l.temperatura, 'Sem leitura') AS temperaturaRegistrada,
+DATE_FORMAT(l.momento, '%d/%m/%Y %H:%i:%s') AS momento
+FROM alerta AS a
+INNER JOIN sensor AS s ON a.id_sensor = s.id
+INNER JOIN camara AS c ON s.id_camara = c.id
+LEFT JOIN leitura AS l ON a.id_leitura = l.id
+WHERE c.id_empresa = 1
+ORDER BY l.momento DESC, a.id DESC;
+
+
+
 SELECT * FROM vw_dados_sensores;
 SELECT * FROM vw_historico_sensores;
+
+
+

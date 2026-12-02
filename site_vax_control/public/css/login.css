@@ -121,3 +121,14 @@
   padding: 10px;
   transform: translate(-180px, -230px); 
 }
+
+/* ----------- LOADING (aguardar / finalizarAguardar) ----------- */
+#div_aguardar {
+  display: none;
+  margin-top: 10px;
+}
+
+#div_aguardar img {
+  width: 60px;
+  height: 60px;
+}
