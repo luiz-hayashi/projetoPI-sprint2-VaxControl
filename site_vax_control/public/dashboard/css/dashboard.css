@@ -100,6 +100,8 @@
     justify-content: space-between;
     gap: 20px;
     margin: 10px 20px;
+    align-items: stretch; /* garante mesma altura dos cards */
+    flex-wrap: nowrap; /* força uma linha reta */
 }
 
 /* os cards de KPIs  */
@@ -107,11 +109,25 @@
     background-color: white;
     border-radius: 20px;
     border: #E1E8EF solid 2px;
-    flex: 1;
+    /* divide espaço igualmente em uma linha */
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     padding: 25px;
     min-height: 200px;
+    box-sizing: border-box;
+}
+
+/* permitir quebra em telas pequenas */
+@media (max-width: 900px) {
+    .cards-kpi {
+        flex-wrap: wrap;
+    }
+    .kpi {
+        flex: 1 1 260px;
+        min-width: 260px;
+    }
 }
 
 /* titulo de todas as kpis  */
@@ -135,10 +151,9 @@
 .numero-kpi-temp {
     font-size: 42px;
     text-align: center;
-    margin: auto 0;
+    margin: 5px 0;
     font-family: 'Inter', sans-serif;
     font-weight: 800;
-    color: #ef4444;
 }
 
 .numero-kpi-alertas {
@@ -380,8 +395,4 @@
 /* cor normal da card  */
 .normal {
     color: black;
-}
-
-.fora-limite {
-    color: red;
 }

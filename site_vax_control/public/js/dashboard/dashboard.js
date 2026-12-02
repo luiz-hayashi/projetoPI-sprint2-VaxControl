@@ -38,6 +38,7 @@ const grafico_temperatura = new Chart(
 
 var empresaId = sessionStorage.ID_EMPRESA;
 
+//KPI 1
 fetch(`/camara/listarAlertas/${empresaId}`, {
   method: "GET",
   headers: {
@@ -126,6 +127,7 @@ function alertasRecentes() {
     box.innerHTML = elementoHtml;
   }
 
+//CARD DE ALERTAS
   fetch(`/camara/listarAlertas/${empresaId}`)
     .then(function (resposta) {
       if (resposta.status === 204) return [];
@@ -150,3 +152,65 @@ function verDetalhesSensor(nomeSensor, nomeCamara) {
   sessionStorage.NOME_CAMARA = nomeCamara;
   window.location.href = 'detalheSensores.html';
 }
+
+
+
+
+
+
+
+
+// KPI 3
+
+function camaraMaisAlertas() {
+
+  fetch(`/camara/camaraMaisAlertas/${empresaId}`)
+  .then(function (resposta) {
+    if (resposta.status === 204) return []; // sem dados
+    return resposta.json(); // converte para objeto JS
+  })
+  .then(function (json) {
+    if (!json || json.length === 0) return; // nada pra mostrar
+
+    // atualiza os elementos HTML da 3ª KPI
+    document.getElementById('camaraAlerta').textContent = json[0].camara || '-';
+    document.getElementById('qtdAlertasCam').textContent = 'quantidade de alertas: ' + (json[0].qtdAlertas || 0);
+    document.getElementById('qtdInativos').textContent = 'sensores inativos: ' + (json[0].sensoresInativos || 0);
+  })
+  .catch(function (erro) {
+    console.error("Erro ao buscar camaraMaisAlertas:", erro);
+  });
+}
+
+
+// KPI 2
+function contarCamaras() {
+  fetch(`/camara/contabilizar/${empresaId}`)
+    .then(function (resposta) {
+      if (resposta.status === 204) return [];
+      return resposta.json();
+    })
+    .then(function (json) {
+      if (!json || json.length === 0) return;
+
+      var qtdCamaras = document.getElementById('qtdCamaras');
+      var qtdSensores = document.getElementById('qtdSensores');
+      var qtdAtivo = document.getElementById('qtdAtivo');
+      var qtdInativo = document.getElementById('qtdInativo');
+
+
+      qtdCamaras.textContent = json[0].qtdCamaras;
+      qtdSensores.textContent = json[0].qtdSensores;
+      qtdAtivo.textContent = json[0].qtdAtivos;
+      qtdInativo.textContent = json[0].qtdInativos;
+    })
+    .catch(function (erro) {
+      console.error("Erro ao buscar contabilizar:", erro);
+    });
+}
+
+// chamar funções para popular as KPIs ao carregar o script
+contarCamaras();
+camaraMaisAlertas();
+
+  

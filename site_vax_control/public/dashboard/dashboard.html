@@ -20,7 +20,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body onload="alertasRecentes()">
+<body onload="alertasRecentes(),  camaraMaisAlertas(), contarCamaras()">
   <div class="container-body">
     <nav class="navegacao">
 
@@ -105,52 +105,10 @@
 
       </div>
 
+ 
+
       <!-- divisoria para as kpis  -->
-      <div class="cards-kpi">
-        <div class="kpi">
-          <p class="kpi-titulo">CÂMARAS MONITORADAS</p>
-          <p class="numero-kpi-camara">04</p>
-          <div class="kpi-camara">
-            <a class="animacao" href="camaras.html">Visualizar câmaras</a>
-          </div>
-        </div>
-
-        <div class="kpi">
-          <h2 class="kpi-titulo">MAIOR VARIAÇÃO</h2>
-          <select class="selecionar-periodo" id="slt_periodo">
-            <option value="1" selected>Última Hora</option>
-            <option value="2">Últimas 24 horas</option>
-          </select>
-
-          <!-- alinhar as colunas da KPI (do min e do max) -->
-          <div class="kpi-alinhamento">
-            <!-- divisor / coluna da Esquerda (MIN) -->
-            <div class="kpi-coluna">
-              <span class="kpi-subtitulo">MIN</span>
-              <div class="numero-kpi-temp fora-limite">1°C</div>
-              <a class="animacao" onclick="window.location.href='detalhesCamara.html'" class="kpi-info">Câmara A</a>
-              <a class="animacao" onclick="window.location.href='detalheSensores.html'" class="kpi-info">Sensor01-A</a>
-              <div class="kpi-data-hora">
-                <span>10/10/2026</span>
-                <span>12:45</span>
-              </div>
-            </div>
-            <!-- divisor (linha cinza da vertical) -->
-            <span class="kpi-divisor"></span>
-            <!-- divisor / coluna da Direita (MAX) -->
-            <div class="kpi-coluna">
-              <span class="kpi-subtitulo">MAX</span>
-              <div class="numero-kpi-temp fora-limite">10°C</div>
-              <a class="animacao" onclick="window.location.href='detalhesCamara.html'" class="kpi-info">Câmara A</a>
-              <a class="animacao" onclick="window.location.href='detalheSensores.html'" class="kpi-info">Sensor02-A</a>
-              <div class="kpi-data-hora">
-                <span>10/10/2026</span>
-                <span>12:45</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
+       <div class="cards-kpi">
         <div class="kpi">
           <p class="kpi-titulo">QUANTIDADE DE ALERTAS</p>
           <div>
@@ -163,6 +121,40 @@
           <div class="kpi-sensor-footer">
             <div class="sensor-link">
               <a class="animacao" href="alertas.html">Visualizar alertas</a>
+            </div>
+          </div>
+        </div>
+        <div class="kpi">
+          <h2 class="kpi-titulo">CÂMARAS E SENSORES</h2>
+          <div class="kpi-alinhamento">
+            <div class="kpi-coluna">
+              <span class="kpi-subtitulo">CÂMARAS</span>
+              <div class="numero-kpi-temp" style="margin-bottom: 40px;" id="qtdCamaras">4</div>
+            </div>
+            <span class="kpi-divisor"></span>
+            <div class="kpi-coluna">
+              <span class="kpi-subtitulo">SENSORES</span>
+              <div class="numero-kpi-temp" id="qtdSensores">16</div>
+              <a class="animacao" class="kpi-info" >Ativos:<span id="qtdAtivo">-</span></a>
+              <a class="animacao" class="kpi-info">Inativos: <span id="qtdInativo">-</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <p class="kpi-titulo">CAMÂRA EM ALERTA</p>
+          <div>
+            <select class="seletor-camara" id="slt_camaras">
+              <option value="1">Última Hora </option>
+              <option value="2" selected>Últimas 24 horas </option>
+            </select>
+          </div>
+          <p class="numero-kpi-alertas" id="camaraAlerta">—</p>
+          <p class="kpi-subtitulo"id="qtdAlertasCam">quantidade de alertas: 0</p>
+          <p class="kpi-subtitulo" id="qtdInativos">sensores inativos: 0</p>
+          <div class="kpi-sensor-footer">
+            <div class="sensor-link">
+              <a class="animacao" href="alertas.html">Visualizar câmara</a>
             </div>
           </div>
         </div>
@@ -224,8 +216,8 @@
       </div>
     </main>
   </div>
+  <script src="../js/sessao.js" defer></script>
+  <script src="../js/dashboard/dashboard.js"></script>
 </body>
 
 </html>
-<script src="../js/sessao.js" defer></script>
-<script src="../js/dashboard/dashboard.js"></script>

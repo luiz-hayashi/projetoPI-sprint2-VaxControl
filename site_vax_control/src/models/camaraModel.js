@@ -1,17 +1,13 @@
 var database = require("../database/config");
 
 function buscarCamaraPorEmpresa(empresaId) {
-
   var instrucaoSql = `SELECT * FROM camara c WHERE id_empresa = ${empresaId}`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
 
-
-
 function listarCamara(empresaId) {
-
   var instrucaoSql = `SELECT 
   c.id,
 c.nome AS nomeCamara,
@@ -25,8 +21,6 @@ ORDER BY c.nome ASC;`;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
-
-
 
 function listarSensores(empresaId) {
   var instrucaoSql = `SELECT
@@ -42,7 +36,6 @@ WHERE id_empresa = ${empresaId}; `;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
-
 
 function listarAlertas(empresaId) {
   var instrucaoSql = `SELECT
@@ -66,9 +59,6 @@ ORDER BY l.momento DESC, a.id DESC;`;
   return database.executar(instrucaoSql);
 }
 
-
-
-
 function buscarSensor(empresaId, nomeSensor) {
   var instrucaoSql = `
     SELECT 
@@ -88,7 +78,6 @@ ORDER BY l.momento DESC;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
-
 
 function buscarCamara(empresaId, nomeCamara) {
   var instrucaoSql = `
@@ -126,17 +115,50 @@ ORDER BY l.momento DESC;
   return database.executar(instrucaoSql);
 }
 
-
-
 // funcao não utilizada
 function cadastrar(empresaId, descricao) {
-
   var instrucaoSql = `INSERT INTO (descricao, id_empresa) aquario VALUES (${descricao}, ${empresaId})`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
 
+//KPI 3
+function camaraMaisAlertas(empresaId) {
+  var instrucaoSql = `
+    SELECT 
+      c.id AS idCamara,
+      c.nome AS camara,
+      COUNT(DISTINCT a.id) AS qtdAlertas,
+      COUNT(DISTINCT CASE WHEN s.situacao = 'Inativo' THEN s.id END) AS sensoresInativos
+    FROM camara c
+    LEFT JOIN sensor s ON c.id = s.id_camara
+    LEFT JOIN alerta a ON s.id = a.id_sensor
+    WHERE c.id_empresa = ${empresaId}
+    GROUP BY c.id, c.nome
+    ORDER BY qtdAlertas DESC, sensoresInativos DESC
+    LIMIT 1;
+  `;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
+
+// KPI 2
+function contarCamarasEsensores(empresaId) {
+  var instrucaoSql = `
+SELECT 
+COUNT(DISTINCT c.id) AS qtdCamaras,
+COUNT(DISTINCT s.id) AS qtdSensores,
+COUNT(DISTINCT CASE WHEN s.situacao = 'Ativo' THEN s.id END) AS qtdAtivos,
+COUNT(DISTINCT CASE WHEN s.situacao = 'Inativo' THEN s.id END) AS qtdInativos
+FROM camara c
+LEFT JOIN sensor s ON c.id = s.id_camara
+WHERE c.id_empresa = ${empresaId};
+`;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
 
 module.exports = {
   buscarCamaraPorEmpresa,
@@ -146,5 +168,7 @@ module.exports = {
   buscarSensor,
   buscarCamara,
   buscarSensoresPorCamara,
+  camaraMaisAlertas,
+  contarCamarasEsensores,
   cadastrar
-}
+};

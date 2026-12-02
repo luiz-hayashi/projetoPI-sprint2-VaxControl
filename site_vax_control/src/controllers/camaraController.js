@@ -3,122 +3,190 @@ var camaraModel = require("../models/camaraModel");
 function buscarCamaraPorEmpresa(req, res) {
   var empresaId = req.params.empresaId;
 
-  camaraModel.buscarCamaraPorEmpresa(empresaId).then((resultado) => {
-    if (resultado.length > 0) {
-      res.status(200).json(resultado);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar as camaras: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .buscarCamaraPorEmpresa(empresaId)
+    .then((resultado) => {
+      if (resultado.length > 0) {
+        res.status(200).json(resultado);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log("Houve um erro ao buscar as camaras: ", erro.sqlMessage);
+      res.status(500).json(erro.sqlMessage);
+    });
 }
-
 
 function listarCamara(req, res) {
   var empresaId = req.params.empresaId;
 
-  camaraModel.listarCamara(empresaId).then((resCamaraSensor) => {
-    if (resCamaraSensor.length > 0) {
-      res.status(200).json(resCamaraSensor);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar as camaras e seus respectivos sensores: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .listarCamara(empresaId)
+    .then((resCamaraSensor) => {
+      if (resCamaraSensor.length > 0) {
+        res.status(200).json(resCamaraSensor);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log(
+        "Houve um erro ao buscar as camaras e seus respectivos sensores: ",
+        erro.sqlMessage,
+      );
+      res.status(500).json(erro.sqlMessage);
+    });
 }
-
 
 function listarSensores(req, res) {
   var empresaId = req.params.empresaId;
 
-  camaraModel.listarSensores(empresaId).then((resSensores) => {
-    if (resSensores.length > 0) {
-      res.status(200).json(resSensores);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar todos os sensores: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .listarSensores(empresaId)
+    .then((resSensores) => {
+      if (resSensores.length > 0) {
+        res.status(200).json(resSensores);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log(
+        "Houve um erro ao buscar todos os sensores: ",
+        erro.sqlMessage,
+      );
+      res.status(500).json(erro.sqlMessage);
+    });
 }
-
 
 function listarAlertas(req, res) {
   var empresaId = req.params.empresaId;
 
-  camaraModel.listarAlertas(empresaId).then((resAlertas) => {
-    if (resAlertas.length > 0) {
-      res.status(200).json(resAlertas);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar todos os sensores: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .listarAlertas(empresaId)
+    .then((resAlertas) => {
+      if (resAlertas.length > 0) {
+        res.status(200).json(resAlertas);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log(
+        "Houve um erro ao buscar todos os sensores: ",
+        erro.sqlMessage,
+      );
+      res.status(500).json(erro.sqlMessage);
+    });
 }
-
 
 function buscarSensor(req, res) {
   var nomeSensor = req.params.nomeSensor;
   var empresaId = req.params.empresaId;
 
-  camaraModel.buscarSensor(empresaId, nomeSensor).then((resBuscarSensor) => {
-    if (resBuscarSensor.length > 0) {
-      res.status(200).json(resBuscarSensor);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar todos os sensores: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .buscarSensor(empresaId, nomeSensor)
+    .then((resBuscarSensor) => {
+      if (resBuscarSensor.length > 0) {
+        res.status(200).json(resBuscarSensor);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log(
+        "Houve um erro ao buscar todos os sensores: ",
+        erro.sqlMessage,
+      );
+      res.status(500).json(erro.sqlMessage);
+    });
 }
 
 function buscarCamara(req, res) {
   var nomeCamara = req.params.nomeCamara;
   var empresaId = req.params.empresaId;
 
-  camaraModel.buscarCamara(empresaId, nomeCamara).then((buscarCamara) => {
-    if (buscarCamara.length > 0) {
-      res.status(200).json(buscarCamara);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar alguma camara: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .buscarCamara(empresaId, nomeCamara)
+    .then((buscarCamara) => {
+      if (buscarCamara.length > 0) {
+        res.status(200).json(buscarCamara);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log("Houve um erro ao buscar alguma camara: ", erro.sqlMessage);
+      res.status(500).json(erro.sqlMessage);
+    });
 }
-
-
 
 function buscarSensoresPorCamara(req, res) {
   var nomeCamara = req.params.nomeCamara;
   var empresaId = req.params.empresaId;
 
-  camaraModel.buscarSensoresPorCamara(empresaId, nomeCamara).then((buscarCamara) => {
-    if (buscarCamara.length > 0) {
-      res.status(200).json(buscarCamara);
-    } else {
-      res.status(204).json([]);
-    }
-  }).catch((erro) => {
-    console.log(erro);
-    console.log("Houve um erro ao buscar alguma camara: ", erro.sqlMessage);
-    res.status(500).json(erro.sqlMessage);
-  });
+  camaraModel
+    .buscarSensoresPorCamara(empresaId, nomeCamara)
+    .then((buscarCamara) => {
+      if (buscarCamara.length > 0) {
+        res.status(200).json(buscarCamara);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log("Houve um erro ao buscar alguma camara: ", erro.sqlMessage);
+      res.status(500).json(erro.sqlMessage);
+    });
+}
+
+function camaraMaisAlertas(req, res) {
+  var empresaId = req.params.empresaId;
+
+  camaraModel
+    .camaraMaisAlertas(empresaId)
+    .then((buscarMaisAlerta) => {
+      if (buscarMaisAlerta.length > 0) {
+        res.status(200).json(buscarMaisAlerta);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log(
+        "Houve um erro ao buscar a câmara com mais alertas: ",
+        erro.sqlMessage,
+      );
+      res.status(500).json(erro.sqlMessage);
+    });
+}
+
+function contarCamarasEsensores(req, res) {
+  var empresaId = req.params.empresaId;
+
+  camaraModel
+    .contarCamarasEsensores(empresaId)
+    .then((resultado) => {
+      if (resultado.length > 0) {
+        res.status(200).json(resultado);
+      } else {
+        res.status(204).json([]);
+      }
+    })
+    .catch((erro) => {
+      console.log(erro);
+      console.log("Houve um erro ao buscar as camaras: ", erro.sqlMessage);
+      res.status(500).json(erro.sqlMessage);
+    });
 }
 
 // funcao não utilizada
@@ -131,23 +199,21 @@ function cadastrar(req, res) {
   } else if (empresaId == undefined) {
     res.status(400).send("empresaId está undefined!");
   } else {
-
-
-    camaraModel.cadastrar(descricao, empresaId)
+    camaraModel
+      .cadastrar(descricao, empresaId)
       .then((resultado) => {
         res.status(201).json(resultado);
-      }
-      ).catch((erro) => {
+      })
+      .catch((erro) => {
         console.log(erro);
         console.log(
           "\nHouve um erro ao realizar o cadastro! Erro: ",
-          erro.sqlMessage
+          erro.sqlMessage,
         );
         res.status(500).json(erro.sqlMessage);
       });
   }
 }
-
 
 module.exports = {
   buscarCamaraPorEmpresa,
@@ -157,5 +223,7 @@ module.exports = {
   buscarSensor,
   buscarCamara,
   buscarSensoresPorCamara,
-  cadastrar
-}
+  camaraMaisAlertas,
+  contarCamarasEsensores,
+  cadastrar,
+};
