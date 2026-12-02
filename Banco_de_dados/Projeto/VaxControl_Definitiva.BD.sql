@@ -245,7 +245,7 @@ SELECT
     s.nome AS sensor,
     s.situacao,
     c.nome AS camara,
-    e.razao_social AS empresa
+    e.id AS id_empresa
 FROM sensor s
 INNER JOIN camara c
 ON s.id_camara = c.id
