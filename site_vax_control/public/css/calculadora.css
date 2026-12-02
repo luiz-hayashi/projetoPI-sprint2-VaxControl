@@ -9,7 +9,8 @@
 
 /* FUNDO DE IMAGEM PARA INCIO E PAGINA CALCULADORA  */
 .fundo {
-  background-image: url(imagens/Calculadora_Financeira.jpg);
+  /* CORRIGIDO: o caminho e relativo ao css, entao sobe um nivel para public/imagens */
+  background-image: url(../imagens/Calculadora_Financeira.jpg);
   /*tamanho da fonte*/
   font-size: 20px;
   background-repeat: unset;
