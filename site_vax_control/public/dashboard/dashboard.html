@@ -20,7 +20,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body onload="alertasRecentes()">
   <div class="container-body">
     <nav class="navegacao">
 
@@ -188,7 +188,7 @@
         </div>
 
         <!-- Divisória de Alertas Recentes -->
-        <div class="box-alertas-recentes">
+        <div class="box-alertas-recentes" id="boxAlertas">
           <p class="titulo-alerta">Alertas recentes</p>
 
           <div class="card-alerta camara">
