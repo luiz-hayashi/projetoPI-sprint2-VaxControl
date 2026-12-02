@@ -19,10 +19,10 @@ const serial = async (
     let poolBancoDados = mysql.createPool(
         {
             host: 'localhost',
-            user: 'usuario_insert',
-            password: 'Sptech#2024',
+            user: 'root',
+            password: 'senhasql123',
             database: 'VaxControl',
-            port: 3307
+            port: 3306
         }
     ).promise();
 
@@ -48,7 +48,7 @@ const serial = async (
 
     // processa os dados recebidos do Arduino
     arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', async (data) => {
-      //  console.log(data-19);
+        //  console.log(data-19);
         const valores = data.split(';');
         const sensorAnalogico = parseFloat(valores[0]);
 
@@ -57,13 +57,38 @@ const serial = async (
 
         // insere os dados no banco de dados (se habilitado)
         if (HABILITAR_OPERACAO_INSERIR) {
-
+            for (let i = 1; i <= 16; i++) {
+                let numeroAleatorio = Math.random() + 0.4;
+                let temperaturaInserida = (sensorAnalogico - 22) * numeroAleatorio;
+                if (temperaturaInserida < 2 || temperaturaInserida > 8) {
+                    poolBancoDados.execute(
+                        'INSERT INTO leitura (temperatura,id_sensor) VALUES (?,?)',
+                        [temperaturaInserida, i],
+                        console.log("Valores inseridos no banco: Sensor - ", i, "Valor - ", + ((temperaturaInserida).toFixed(2))),
+                    )
+                    let descricao = "Temperatura abaixo da margem segura."
+                    if (temperaturaInserida< 2){
+                        descricao = "Temperatura abaixo da margem segura"
+                        console.log("IF DO ABAIXO", temperaturaInserida)
+                    }
+                    else{
+                        descricao = "Temperatura acima da margem segura."
+                        console.log("IF DO ACIMA", temperaturaInserida) 
+                    }
+                    poolBancoDados.execute(
+                        `INSERT INTO alerta (descricao, id_sensor) VALUES (?,?)`,
+                        [descricao, i])
+                }
+                else {
+                    poolBancoDados.execute(
+                        'INSERT INTO leitura (temperatura,id_sensor) VALUES (?,?)',
+                        [temperaturaInserida, i],
+                        console.log(temperaturaInserida)
+                        )
+                }
+            }
             // este insert irá inserir os dados na tabela "medida"
-            await poolBancoDados.execute(
-                'INSERT INTO leitura (temperatura,id_sensor) VALUES (?,?)',
-                [sensorAnalogico-19, 1]
-            );
-            console.log("valores inseridos no banco: " +( sensorAnalogico-19).toFixed(2));
+
 
         }
 
