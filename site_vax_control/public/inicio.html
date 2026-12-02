@@ -67,17 +67,4 @@
 </body>
 
 </html>
-<script>
-    let exibir = false;
-    let informacoes = '<div class="div_informacoes"> <h2 class="info-titulo"> Informações sobre as taxas </h2>  <p><b>Risco de exposição: 100%</b>, considerando que ambientes não monitorados tem constantes variações. É usado para converter as doses perdidas em um prejuízo financeiro. </p> <p> <b> Taxa de descarte: 41.4%</b>, com base em análises de rede de frio e documentadas na SciELO. É usada para calcular a quantidade de doses que precisarão ser descartadas com base em uma ocorrência com temperatura</p> </div> '
-    function exibirInformacoes() {
-        if (exibir == false) {
-            exibir = true;
-            div_info.innerHTML = informacoes;
-        }
-        else {
-            exibir = false;
-            div_info.innerHTML = '';
-        }
-    }
-</script>
+<script src="./js/calculadora.js"></script>

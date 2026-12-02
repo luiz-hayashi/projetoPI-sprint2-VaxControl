@@ -72,3 +72,26 @@ function limparFormulario() {
     }
 }
 
+// mensagem de erro no card (usada no login e no cadastro)
+function mensagemCard(msg) {
+    var cardErro = document.getElementById('cardErro');
+    var mensagemDeCard = document.getElementById('mensagem_erro');
+
+    // só executa em páginas que possuem o card de erro
+    if (!cardErro || !mensagemDeCard) {
+        return;
+    }
+
+    cardErro.style.display = "block";
+    mensagemDeCard.innerHTML = msg;
+    setTimeout(sumirMensagem, 5000);
+}
+
+function sumirMensagem() {
+    var cardErro = document.getElementById('cardErro');
+
+    if (cardErro) {
+        cardErro.style.display = "none";
+    }
+}
+
