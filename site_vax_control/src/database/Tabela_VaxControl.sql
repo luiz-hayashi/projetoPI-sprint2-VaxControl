@@ -281,3 +281,9 @@ INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
 ('Sensor mudou para status "Inativo"', 1, 8);
 
 SELECT*FROM alerta ;	
+
+SELECT s.nome, (SELECT MAX(temperatura) FROM leitura ORDER BY momento DESC) AS ultimaLeitura, 
+(SELECT MAX(momento) FROM leitura ORDER BY momento DESC) AS momento
+FROM sensor AS s
+INNER JOIN leitura AS l ON l.id_sensor = s.id
+GROUP BY s.id, s.nome;
