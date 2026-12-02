@@ -1,22 +1,18 @@
 
 // vetor que add as metricas do eixo X
 // grafico 1
-const labels = [
-  'Câmara A',
-  'Câmara B',
-  'Câmara C',
-  'Câmara D'
-];
+const camaras = [];
+const alertas = [];
 
 // vetores, receber as metricas do eixo X e colocar titulo, além estilizar a cor do grafico e quais dados serão mostrados
 // grafico 1
 const data = {
-  labels: labels,
+  labels: camaras,
   datasets: [{
     label: 'Alertas',
     backgroundColor: 'rgb(255, 99, 132)',
     borderColor: 'rgb(255, 99, 132)',
-    data: [4, 2, 2, 2],
+    data: alertas
   }]
 
 };
@@ -209,8 +205,36 @@ function contarCamaras() {
     });
 }
 
+
+function graficoAlerta() {
+  fetch(`/grafico/alerta/${empresaId}`)
+    .then(function (resposta) {
+      if (resposta.status === 204) return [];
+      return resposta.json();
+    })
+    .then(function (json) {
+      if (!json || json.length === 0) return;
+
+      // Limpa os vetores antes de preencher para evitar barras duplicadas
+      camaras.length = 0;
+      alertas.length = 0;
+
+      for (let i = 0; i < json.length; i++) {
+        camaras.push(json[i].camara);
+        alertas.push(json[i].qtdAlertas);
+      }
+
+      // Avisa o Chart.js para redesenhar o gráfico com os novos dados
+      grafico_temperatura.update();
+    })
+    .catch(function (erro) {
+      console.error("Erro ao buscar dados do gráfico:", erro);
+    });
+}
+
+
 // chamar funções para popular as KPIs ao carregar o script
 contarCamaras();
 camaraMaisAlertas();
-
+graficoAlerta();
   
