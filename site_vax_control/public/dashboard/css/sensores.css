@@ -12,6 +12,16 @@
     padding: 0px 50px;
 }
 
+
+.container h1 {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+    text-align: center;
+    color: #193c70;
+    font-family: 'Inter', sans-serif;
+}
+
 .filtros {
     display: flex;
     flex-direction: row;
