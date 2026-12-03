@@ -36,6 +36,7 @@ INNER JOIN sensor AS s ON s.id = l.id_sensor
 INNER JOIN camara AS c ON c.id = s.id_camara
 WHERE c.nome = '${nomeCamara}' 
   AND c.id_empresa = ${empresaId}
+  AND s.situacao = 'Ativo'
 ORDER BY l.id ASC;
 `;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
