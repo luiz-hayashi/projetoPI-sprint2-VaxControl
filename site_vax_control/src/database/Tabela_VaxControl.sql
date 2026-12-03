@@ -48,6 +48,7 @@ id INT PRIMARY KEY AUTO_INCREMENT,
 descricao VARCHAR (50),
 id_sensor INT,
 id_leitura  INT,
+momento_alerta DATETIME DEFAULT CURRENT_TIMESTAMP,
 	CONSTRAINT fk_alerta_sensor FOREIGN KEY (id_sensor) REFERENCES sensor(id),
 	CONSTRAINT fk_alerta_leitura FOREIGN KEY (id_leitura) REFERENCES leitura(id)
 );

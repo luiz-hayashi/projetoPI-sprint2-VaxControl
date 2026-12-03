@@ -37,7 +37,12 @@ WHERE id_empresa = ${empresaId}; `;
   return database.executar(instrucaoSql);
 }
 
-function listarAlertas(empresaId) {
+function listarAlertas(empresaId, horas) {
+  let filtro = "";
+  if (horas == 1 || horas == 24){
+    filtro = `AND a.momento_alerta >= NOW() - INTERVAL ${horas} HOUR`;
+  }
+
   var instrucaoSql = `SELECT
 s.id AS idSensor, 
 a.id AS idAlerta,
@@ -46,14 +51,14 @@ s.nome AS nomeSensor,
 s.situacao AS situacao,
 c.nome AS camara,
 IFNULL(l.temperatura, 'Sem leitura') AS temperatura,
-IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y'), 'Sem data') AS momento,
-IFNULL(DATE_FORMAT(l.momento, '%H:%i'), 'Sem horário') AS horario
+IFNULL(DATE_FORMAT(a.momento_alerta, '%d/%m/%Y'), 'Sem data') AS momento,
+IFNULL(DATE_FORMAT(a.momento_alerta, '%H:%i'), 'Sem horário') AS horario
 FROM alerta AS a
 INNER JOIN sensor AS s ON a.id_sensor = s.id
 INNER JOIN camara AS c ON s.id_camara = c.id
 LEFT JOIN leitura AS l ON a.id_leitura = l.id
-WHERE c.id_empresa = ${empresaId}
-ORDER BY l.momento DESC, a.id DESC;`;
+WHERE c.id_empresa = ${empresaId} ${filtro}
+ORDER BY a.momento_alerta DESC, a.id DESC;`;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);

@@ -91,15 +91,13 @@ function alertasRecentes() {
   }
 
 //CARD DE ALERTAS
-  fetch(`/camara/listarAlertas/${empresaId}`, { cache: 'no-store' })
+fetch(`/camara/listarAlertas/${empresaId}/ultimas24Horas`, { cache: 'no-store' })
     .then(function (resposta) {
       if (resposta.status === 204) return [];
       if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao listar alertas`);
       return resposta.json();
     })
     .then(function (alertas) {
-      var qtd = document.getElementById('qtdAlertas');
-      if (qtd) qtd.textContent = alertas.length;
 
       mostrarCards(alertas);
     })
@@ -107,6 +105,18 @@ function alertasRecentes() {
       console.error(erro);
     });
 } // <- fim de alertasRecentes()
+
+// KPI 1
+function contarAlertas() {
+  let filtro = document.getElementById('filtroAlertas').value;
+
+  fetch(`/camara/listarAlertas/${empresaId}/${filtro}`, { cache: 'no-store' })
+    .then(res => res.status === 204 ? [] : res.json())
+    .then(json => {
+      document.getElementById('qtdAlertas').textContent = json.length;
+    })
+    .catch(erro => console.error(erro));
+}
 
 function verDetalhesCamara(nomeCamara) {
   sessionStorage.NOME_CAMARA = nomeCamara;
@@ -138,25 +148,19 @@ function verDetalhesSensor(nomeSensor, nomeCamara) {
 // KPI 3
 
 function camaraMaisAlertas() {
+  let filtro = document.getElementById('filtroCamaraEmRisco').value;
   
-  fetch(`/camara/camaraMaisAlertas/${empresaId}`)
-  .then(function (resposta) {
-    if (resposta.status === 204) return []; 
-    return resposta.json(); 
-  })
-  .then(function (json) {
-    if (!json || json.length === 0) return; // nada pra mostrar
-    
-    // atualiza os elementos HTML da 3ª KPI
-    document.getElementById('camaraAlerta').textContent = json[0].camara || '-';
-    document.getElementById('qtdAlertasCam').textContent = 'quantidade de alertas: ' + (json[0].qtdAlertas || 0);
-    document.getElementById('qtdInativos').textContent = 'sensores inativos: ' + (json[0].sensoresInativos || 0);
-  })
-  .catch(function (erro) {
-    console.error("Erro ao buscar camaraMaisAlertas:", erro);
-  });
-}
+  fetch(`/camara/camaraMaisAlertas/${empresaId}?filtro=${filtro}`, { cache: 'no-store' })
+    .then(res => res.status === 204 ? [] : res.json())
+    .then(json => {
+      const dados = json[0] || {}; 
 
+      document.getElementById('camaraAlerta').textContent = dados.camara || '-';
+      document.getElementById('qtdAlertasCam').textContent = 'quantidade de alertas: ' + (dados.qtdAlertas || 0);
+      document.getElementById('qtdInativos').textContent = 'sensores inativos: ' + (dados.sensoresInativos || 0);
+    })
+    .catch(erro => console.error(erro));
+}
 
 // KPI 2
 function contarCamaras() {
@@ -185,8 +189,10 @@ function contarCamaras() {
   }
   
   
-function graficoAlerta() {
-  fetch(`/grafico/alerta/${empresaId}`, { cache: 'no-store' })
+function graficoAlerta() {  
+  const periodo = document.getElementById('filtroAlertasPorCamara').value;
+
+  fetch(`/grafico/alerta/${empresaId}?periodo=${periodo}`, { cache: 'no-store' })
     .then(function (resposta) {
       if (resposta.status === 204) return [];
       if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao buscar o gráfico`);
@@ -220,13 +226,18 @@ function graficoAlerta() {
 }
 
 
-
 function atualizarDashboard() {
-  alertasRecentes();     // KPI 1 e cards
-  contarCamaras();       // KPI 2
-  camaraMaisAlertas();   // KPI 3
-  graficoAlerta();       // gráfico
+  contarAlertas();       
+  alertasRecentes();    
+  contarCamaras();      
+  camaraMaisAlertas(); 
+  graficoAlerta();       
 }
+
+document.getElementById('filtroAlertas').addEventListener('change', contarAlertas); // Adicionando um listener para captar o valor de um select ao ser trocado.
+document.getElementById('filtroCamaraEmRisco').addEventListener('change', camaraMaisAlertas);
+document.getElementById('filtroAlertasPorCamara').addEventListener('change', graficoAlerta);
+
 
 atualizarDashboard();                  // carrega assim que a página abre
 setInterval(atualizarDashboard, 5000); //

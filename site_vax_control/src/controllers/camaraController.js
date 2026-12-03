@@ -65,9 +65,18 @@ function listarSensores(req, res) {
 
 function listarAlertas(req, res) {
   var empresaId = req.params.empresaId;
+  let filtro = req.params.filtro;
+  let horas;
+
+  if (filtro === "ultimaHora") {
+    horas = 1;
+  }
+  if (filtro === "ultimas24Horas") {
+    horas = 24;
+  }
 
   camaraModel
-    .listarAlertas(empresaId)
+    .listarAlertas(empresaId, horas)
     .then((resAlertas) => {
       if (resAlertas.length > 0) {
         res.status(200).json(resAlertas);
