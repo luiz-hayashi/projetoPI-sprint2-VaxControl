@@ -10,8 +10,8 @@ const data = {
   labels: camaras,
   datasets: [{
     label: 'Alertas',
-    backgroundColor: 'rgb(255, 99, 132)',
-    borderColor: 'rgb(255, 99, 132)',
+    backgroundColor: 'rgb(255, 0, 0)',
+    borderColor: 'rgb(255, 0, 0)',
     data: alertas
   }]
 
@@ -49,7 +49,6 @@ fetch(`/camara/listarAlertas/${empresaId}`, {
     resposta.json().then(json => {
 
       document.getElementById('qtdAlertas').textContent = json.length;
-
     });
 
   } else {
@@ -66,8 +65,7 @@ fetch(`/camara/listarAlertas/${empresaId}`, {
 })
 
 
-
-// Função que mostra os alertas
+// CARDS DE ALERTAS RECENTES
 function alertasRecentes() {
   var box = document.getElementById('boxAlertas');
   if (!box) return;
@@ -75,7 +73,6 @@ function alertasRecentes() {
   var empresaId = sessionStorage.ID_EMPRESA;
 
   function mostrarCards(alertas) {
-    // mantém o título que já existe no HTML
     var titulo = box.querySelector('.titulo-alerta');
 
     var elementoHtml = '<p class="titulo-alerta">Alertas recentes</p>';
@@ -156,19 +153,26 @@ function verDetalhesSensor(nomeSensor, nomeCamara) {
 
 
 
+
+
+
+
+
+
+
+
 // KPI 3
 
 function camaraMaisAlertas() {
 
   fetch(`/camara/camaraMaisAlertas/${empresaId}`)
   .then(function (resposta) {
-    if (resposta.status === 204) return []; // sem dados
-    return resposta.json(); // converte para objeto JS
+    if (resposta.status === 204) return []; 
+    return resposta.json(); 
   })
   .then(function (json) {
-    if (!json || json.length === 0) return; // nada pra mostrar
+    if (!json || json.length == 0) return; 
 
-    // atualiza os elementos HTML da 3ª KPI
     document.getElementById('camaraAlerta').textContent = json[0].camara || '-';
     document.getElementById('qtdAlertasCam').textContent = 'quantidade de alertas: ' + (json[0].qtdAlertas || 0);
     document.getElementById('qtdInativos').textContent = 'sensores inativos: ' + (json[0].sensoresInativos || 0);
@@ -187,7 +191,7 @@ function contarCamaras() {
       return resposta.json();
     })
     .then(function (json) {
-      if (!json || json.length === 0) return;
+      if (!json || json.length == 0) return;
 
       var qtdCamaras = document.getElementById('qtdCamaras');
       var qtdSensores = document.getElementById('qtdSensores');
@@ -215,7 +219,6 @@ function graficoAlerta() {
     .then(function (json) {
       if (!json || json.length === 0) return;
 
-      // Limpa os vetores antes de preencher para evitar barras duplicadas
       camaras.length = 0;
       alertas.length = 0;
 
@@ -224,7 +227,6 @@ function graficoAlerta() {
         alertas.push(json[i].qtdAlertas);
       }
 
-      // Avisa o Chart.js para redesenhar o gráfico com os novos dados
       grafico_temperatura.update();
     })
     .catch(function (erro) {
@@ -237,4 +239,4 @@ function graficoAlerta() {
 contarCamaras();
 camaraMaisAlertas();
 graficoAlerta();
-  
+

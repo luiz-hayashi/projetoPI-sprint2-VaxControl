@@ -87,6 +87,9 @@ INSERT INTO sensor (nome, situacao, id_camara) VALUES
 ('Sensor04-D', 'Inativo', 4);
 
 INSERT INTO leitura (temperatura, id_sensor) VALUES
+(8, 2);
+
+INSERT INTO leitura (temperatura, id_sensor) VALUES
 -- Sensor 1: Sensor01-A
 (4.5, 1),
 (5.2, 1),
@@ -122,6 +125,7 @@ INSERT INTO leitura (temperatura, id_sensor) VALUES
 (7.4, 4),
 (8.7, 4),
 (5.6, 4);
+
 
 -- Adicionando os Sensores das câmaras B, C e D 
 INSERT INTO leitura (temperatura, id_sensor) VALUES
@@ -314,4 +318,21 @@ GROUP BY c.id, c.nome
 ORDER BY c.nome ASC;
 
 
+
+
+
+
+
+
+SELECT 
+    s.nome AS nomeSensor,
+    c.nome AS nomeCamara,
+    s.situacao,
+    IFNULL(l.temperatura, 'Não consta') AS temperatura,
+    IFNULL(DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i'), 'Não consta') AS momento
+FROM sensor s
+INNER JOIN camara c ON s.id_camara = c.id
+LEFT JOIN leitura l ON s.id = l.id_sensor
+WHERE s.nome = 'Sensor02-A' AND c.id_empresa = 1
+ORDER BY l.momento DESC LIMIT 6
 

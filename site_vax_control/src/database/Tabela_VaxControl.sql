@@ -286,4 +286,6 @@ SELECT s.nome, (SELECT MAX(temperatura) FROM leitura ORDER BY momento DESC) AS u
 (SELECT MAX(momento) FROM leitura ORDER BY momento DESC) AS momento
 FROM sensor AS s
 INNER JOIN leitura AS l ON l.id_sensor = s.id
+INNER JOIN camara AS c ON c.id = s.id_camara
+WHERE c.nome = 'Câmara A' AND id_empresa = 1
 GROUP BY s.id, s.nome;
