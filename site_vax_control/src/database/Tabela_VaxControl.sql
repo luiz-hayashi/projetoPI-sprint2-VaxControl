@@ -286,9 +286,11 @@ INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
 
 SELECT
     s.nome AS nomeSensor,
-    l.temperatura AS ultimaLeitura,
-    l.momento
+    IFNULL(l.temperatura, 'Sem leitura') AS ultimaLeitura,
+    l.momento,
+    situacao
 FROM sensor AS s
+JOIN camara c ON c.id = s.id_camara
 LEFT JOIN leitura AS l
     ON l.id = (
         SELECT l2.id
@@ -297,4 +299,23 @@ LEFT JOIN leitura AS l
         ORDER BY l2.momento DESC, l2.id DESC -- para varias leituras no mesmo momento, aqui tem o desempate considerando o id, onde o id mais recente sempre será o último.
         LIMIT 1
     )
+    WHERE id_empresa = 1 AND c.nome = 'Câmara A'
 ORDER BY s.id;
+
+
+SELECT*FROM alerta ;	
+
+
+SELECT 
+    s.nome AS nomeSensor,
+    IFNULL(l.temperatura, 'Sem leitura') AS temperatura,
+    DATE_FORMAT(l.momento, '%d/%m/%Y') AS momento,
+    DATE_FORMAT(l.momento, '%H:%i') AS horario,
+    s.situacao
+FROM leitura AS l
+INNER JOIN sensor AS s ON s.id = l.id_sensor
+INNER JOIN camara AS c ON c.id = s.id_camara
+WHERE c.nome = 'Câmara A' 
+  AND c.id_empresa = 1
+ORDER BY l.id ASC;
+

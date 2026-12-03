@@ -98,13 +98,23 @@ GROUP BY c.id, c.nome;
 
 function buscarSensoresPorCamara(empresaId, nomeCamara) {
   var instrucaoSql = `
-    SELECT s.nome AS nomeSensor, (SELECT MAX(temperatura) FROM leitura ORDER BY momento DESC) AS temperatura, 
-(SELECT MAX(momento) FROM leitura ORDER BY momento DESC) AS momento
+    SELECT
+    s.nome AS nomeSensor,
+ IFNULL(l.temperatura, 'Sem leitura') AS ultimaLeitura,
+    DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i') AS momento,
+    situacao
 FROM sensor AS s
-INNER JOIN leitura AS l ON l.id_sensor = s.id
-INNER JOIN camara AS c ON c.id = s.id_camara
-WHERE c.nome = '${nomeCamara}' AND id_empresa = ${empresaId}
-GROUP BY s.id, s.nome;
+JOIN camara c ON c.id = s.id_camara
+LEFT JOIN leitura AS l
+    ON l.id = (
+        SELECT l2.id
+        FROM leitura AS l2
+        WHERE l2.id_sensor = s.id
+        ORDER BY l2.momento DESC, l2.id DESC
+        LIMIT 1
+    )
+    WHERE id_empresa = ${empresaId} AND c.nome = '${nomeCamara}'
+ORDER BY s.id;;
 ;
   `;
 

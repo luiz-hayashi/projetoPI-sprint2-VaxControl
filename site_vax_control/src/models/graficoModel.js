@@ -17,4 +17,28 @@ ORDER BY c.nome ASC;
   return database.executar(instrucaoSql);
 }
 
-module.exports = { graficoAlerta };
+
+// GRAFICO DE SENSORES DA PAGINA DETALHES CAMARAS
+function graficoSensores(empresaId, nomeCamara) {
+  var instrucaoSql = `
+SELECT 
+    s.nome AS nomeSensor,
+    IFNULL(l.temperatura, 'Sem leitura') AS temperatura,
+    DATE_FORMAT(l.momento, '%d/%m/%Y') AS momento,
+    DATE_FORMAT(l.momento, '%H:%i') AS horario,
+    s.situacao
+FROM leitura AS l
+INNER JOIN sensor AS s ON s.id = l.id_sensor
+INNER JOIN camara AS c ON c.id = s.id_camara
+WHERE c.nome = '${nomeCamara}' 
+  AND c.id_empresa = ${empresaId}
+ORDER BY l.id ASC;
+`;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
+module.exports = {
+  graficoAlerta,
+  graficoSensores
+};
