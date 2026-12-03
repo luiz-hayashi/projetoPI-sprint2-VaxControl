@@ -12,7 +12,7 @@ router.get("/listarSensores/:empresaId", function (req, res) {
   camaraController.listarSensores(req, res);
 });
 
-router.get("/listarAlertas/:empresaId/:filtro", function (req, res) {
+router.get("/listarAlertas/:empresaId/:filtro?", function (req, res) {
   camaraController.listarAlertas(req, res);
 });
 
