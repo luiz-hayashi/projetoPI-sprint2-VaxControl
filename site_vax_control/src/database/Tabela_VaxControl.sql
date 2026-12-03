@@ -280,12 +280,21 @@ INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
 INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES
 ('Sensor mudou para status "Inativo"', 1, 8);
 
-SELECT*FROM alerta ;	
 
-SELECT s.nome, (SELECT MAX(temperatura) FROM leitura ORDER BY momento DESC) AS ultimaLeitura, 
-(SELECT MAX(momento) FROM leitura ORDER BY momento DESC) AS momento
+
+
+
+SELECT
+    s.nome AS nomeSensor,
+    l.temperatura AS ultimaLeitura,
+    l.momento
 FROM sensor AS s
-INNER JOIN leitura AS l ON l.id_sensor = s.id
-INNER JOIN camara AS c ON c.id = s.id_camara
-WHERE c.nome = 'Câmara A' AND id_empresa = 1
-GROUP BY s.id, s.nome;
+LEFT JOIN leitura AS l
+    ON l.id = (
+        SELECT l2.id
+        FROM leitura AS l2
+        WHERE l2.id_sensor = s.id
+        ORDER BY l2.momento DESC, l2.id DESC -- para varias leituras no mesmo momento, aqui tem o desempate considerando o id, onde o id mais recente sempre será o último.
+        LIMIT 1
+    )
+ORDER BY s.id;
