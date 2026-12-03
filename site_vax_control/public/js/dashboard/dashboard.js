@@ -190,9 +190,9 @@ function contarCamaras() {
   
   
 function graficoAlerta() {  
-  const periodo = document.getElementById('filtroAlertasPorCamara').value;
+  let filtro = document.getElementById('filtroAlertasPorCamara').value;
 
-  fetch(`/grafico/alerta/${empresaId}?periodo=${periodo}`, { cache: 'no-store' })
+  fetch(`/grafico/alerta/${empresaId}/${filtro}`, { cache: 'no-store' })
     .then(function (resposta) {
       if (resposta.status === 204) return [];
       if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao buscar o gráfico`);

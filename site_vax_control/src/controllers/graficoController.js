@@ -1,9 +1,18 @@
 var graficoModel = require("../models/graficoModel");
 
 function graficoAlerta(req, res) {
-  var empresaId = req.params.empresaId;
+  let empresaId = req.params.empresaId;
+  let filtro = req.params.filtro;
+  let horas;
+  
+  if (filtro === "ultimaHora") {
+    horas = 1;
+  }
+  if (filtro === "ultimas24Horas") {
+    horas = 24;
+  }
 
-  graficoModel.graficoAlerta(empresaId)
+  graficoModel.graficoAlerta(empresaId, horas)
     .then(function (resultado) {
       if (resultado.length > 0) {
         res.status(200).json(resultado);

@@ -4,7 +4,7 @@ var router = express.Router();
 var empresaController = require("../controllers/empresaController");
 var graficoController = require("../controllers/graficoController");
 
-router.get("/alerta/:empresaId", function (req, res) {
+router.get("/alerta/:empresaId/:filtro?", function (req, res) {
   graficoController.graficoAlerta(req, res);
 });
 
