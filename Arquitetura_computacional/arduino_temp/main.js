@@ -6,11 +6,11 @@ const mysql = require('mysql2');
 // constantes para configurações
 const SERIAL_BAUD_RATE = 9600;
 const SERVIDOR_PORTA = 3300;
+const INTERVALO_MS = 5000;
 
 // habilita ou desabilita a inserção de dados no banco de dados
 const HABILITAR_OPERACAO_INSERIR = true;
 
-// função para comunicação serial
 const serial = async (
     valoresSensorAnalogico
 ) => {
@@ -33,7 +33,6 @@ const serial = async (
         throw new Error('O arduino não foi encontrado em nenhuma porta serial');
     }
 
-    // configura a porta serial com o baud rate especificado
     const arduino = new serialport.SerialPort(
         {
             path: portaArduino.path,
@@ -41,58 +40,59 @@ const serial = async (
         }
     );
 
-    // evento quando a porta serial é aberta
     arduino.on('open', () => {
         console.log(`A leitura do arduino foi iniciada na porta ${portaArduino.path} utilizando Baud Rate de ${SERIAL_BAUD_RATE}`);
     });
 
-    // processa os dados recebidos do Arduino
-    arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', async (data) => {
-        //  console.log(data-19);
-        const valores = data.split(';');
-        const sensorAnalogico = parseFloat(valores[0]);
+     let ultimoValor = null;
 
-        // armazena os valores dos sensores nos arrays correspondentes
+    // apenas guarda o valor mais recente enviado pelo Arduino
+    arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', (data) => {
+        const valor = parseFloat(data.split(';')[0]);
+        if (!Number.isNaN(valor)) {
+            ultimoValor = valor;
+        }
+    });
+
+    setInterval(async () => {
+        if (ultimoValor === null) return; // nada novo chegou
+
+        const sensorAnalogico = ultimoValor;
+        ultimoValor = null;
         valoresSensorAnalogico.push(sensorAnalogico);
 
-        // insere os dados no banco de dados (se habilitado)
-        if (HABILITAR_OPERACAO_INSERIR) {
+        if (!HABILITAR_OPERACAO_INSERIR) return;
+
+        try {
             for (let i = 1; i <= 16; i++) {
-                let numeroAleatorio = Math.random() + 0.4;
-                let temperaturaInserida = (sensorAnalogico - 22) * numeroAleatorio;
-                if (temperaturaInserida < 2 || temperaturaInserida > 8) {
-                    poolBancoDados.execute(
-                        'INSERT INTO leitura (temperatura,id_sensor) VALUES (?,?)',
-                        [temperaturaInserida, i],
-                        console.log("Valores inseridos no banco: Sensor - ", i, "Valor - ", + ((temperaturaInserida).toFixed(2))),
-                    )
-                    let descricao = "Temperatura abaixo da margem segura."
-                    if (temperaturaInserida< 2){
-                        descricao = "Temperatura abaixo da margem segura"
-                        console.log("IF DO ABAIXO", temperaturaInserida)
-                    }
-                    else{
-                        descricao = "Temperatura acima da margem segura."
-                        console.log("IF DO ACIMA", temperaturaInserida) 
-                    }
-                    poolBancoDados.execute(
-                        `INSERT INTO alerta (descricao, id_sensor) VALUES (?,?)`,
-                        [descricao, i])
-                }
-                else {
-                    poolBancoDados.execute(
-                        'INSERT INTO leitura (temperatura,id_sensor) VALUES (?,?)',
-                        [temperaturaInserida, i],
-                        console.log(temperaturaInserida)
-                        )
+                const numeroAleatorio = Math.random() + 0.4;
+                const base = i >= 14 ? 18 : 22;
+                const temperatura = (sensorAnalogico - base) * numeroAleatorio;
+
+                // insere a leitura e pega o ID gerado
+                const [resultado] = await poolBancoDados.execute(
+                    'INSERT INTO leitura (temperatura, id_sensor) VALUES (?, ?)',
+                    [temperatura, i]
+                );
+                const idLeitura = resultado.insertId;
+                console.log(`Leitura ${idLeitura} - Sensor ${i} - Valor ${temperatura.toFixed(2)}`);
+
+                if (temperatura < 2 || temperatura > 8) {
+                    const descricao = temperatura < 2
+                        ? 'Temperatura abaixo da margem segura.'
+                        : 'Temperatura acima da margem segura.';
+
+                    await poolBancoDados.execute(
+                        'INSERT INTO alerta (descricao, id_sensor, id_leitura) VALUES (?, ?, ?)',
+                        [descricao, i, idLeitura]
+                    );
+                    console.log(`Alerta da leitura ${idLeitura}: ${descricao}`);
                 }
             }
-            // este insert irá inserir os dados na tabela "medida"
-
-
+        } catch (erro) {
+            console.error('Erro ao inserir no banco:', erro.message);
         }
-
-    });
+    }, INTERVALO_MS);
 
     // evento para lidar com erros na comunicação serial
     arduino.on('error', (mensagem) => {

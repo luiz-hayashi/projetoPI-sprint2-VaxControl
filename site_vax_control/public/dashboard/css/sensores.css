@@ -137,3 +137,16 @@
     box-shadow: 0px 1px 0px 0px rgba(233, 233, 233, 0.281);
     cursor: text;
 }
+
+.seletor-camara {
+    font-size: 13px;
+    border-radius: 10px;
+    min-width: 100px;
+    border: 2px solid #ccc;
+    background-color: white;
+    box-shadow: 0px 3px 0px 0px #d4d7da;
+    padding: 8px 20px;
+    font-family: 'Inter', sans-serif;
+    text-align: center;
+    font-weight: 700;
+}
