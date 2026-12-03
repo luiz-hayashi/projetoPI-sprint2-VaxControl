@@ -150,7 +150,7 @@ function verDetalhesSensor(nomeSensor, nomeCamara) {
 function camaraMaisAlertas() {
   let filtro = document.getElementById('filtroCamaraEmRisco').value;
   
-  fetch(`/camara/camaraMaisAlertas/${empresaId}?filtro=${filtro}`, { cache: 'no-store' })
+  fetch(`/camara/camaraMaisAlertas/${empresaId}/${filtro}`, { cache: 'no-store' })
     .then(res => res.status === 204 ? [] : res.json())
     .then(json => {
       const dados = json[0] || {}; 

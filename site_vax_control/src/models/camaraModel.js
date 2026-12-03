@@ -136,8 +136,8 @@ function cadastrar(empresaId, descricao) {
 }
 
 //KPI 3
-function camaraMaisAlertas(empresaId) {
-  var instrucaoSql = `
+function camaraMaisAlertas(empresaId, horas) {
+  const instrucaoSql = `
     SELECT 
       c.id AS idCamara,
       c.nome AS camara,
@@ -146,11 +146,13 @@ function camaraMaisAlertas(empresaId) {
     FROM camara c
     LEFT JOIN sensor s ON c.id = s.id_camara
     LEFT JOIN alerta a ON s.id = a.id_sensor
+      AND a.momento_alerta >= NOW() - INTERVAL ${horas} HOUR
     WHERE c.id_empresa = ${empresaId}
     GROUP BY c.id, c.nome
     ORDER BY qtdAlertas DESC, sensoresInativos DESC
     LIMIT 1;
   `;
+
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }

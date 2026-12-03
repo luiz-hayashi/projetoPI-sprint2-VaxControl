@@ -159,9 +159,16 @@ function buscarSensoresPorCamara(req, res) {
 
 function camaraMaisAlertas(req, res) {
   var empresaId = req.params.empresaId;
-
+  var filtro = req.params.filtro;
+  let horas;
+  if (filtro == "ultimaHora"){
+    horas = 1;
+  }
+  if (filtro == "ultimas24Horas"){
+    horas = 24;
+  }
   camaraModel
-    .camaraMaisAlertas(empresaId)
+    .camaraMaisAlertas(empresaId, horas)
     .then((buscarMaisAlerta) => {
       if (buscarMaisAlerta.length > 0) {
         res.status(200).json(buscarMaisAlerta);
