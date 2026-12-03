@@ -39,7 +39,7 @@ WHERE id_empresa = ${empresaId}; `;
 
 function listarAlertas(empresaId, horas) {
   let filtro = "";
-  if (horas == 1 || horas == 24){
+  if (horas == 1 || horas == 24 || horas == 12){
     filtro = `AND a.momento_alerta >= NOW() - INTERVAL ${horas} HOUR`;
   }
 

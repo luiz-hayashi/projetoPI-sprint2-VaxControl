@@ -74,6 +74,9 @@ function listarAlertas(req, res) {
   if (filtro === "ultimas24Horas") {
     horas = 24;
   }
+  if(filtro=== "ultimas12Horas"){
+    horas = 12;
+  }
 
   camaraModel
     .listarAlertas(empresaId, horas)

@@ -1,84 +1,86 @@
     // Função que mostra os alertas
     function mostrarAlertas() {
 
-    // Pega a câmara escolhida no select
-    let camara = document.getElementById("camara").value;
+        let filtro = document.getElementById('filtroHorario').value;
 
-    // Pega a div onde os alertas serão mostrados
-    let tabela = document.querySelector("tbody");
-
-    // pega o id da empresa sessão
-    var empresaId = sessionStorage.ID_EMPRESA;
-
-
-    // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E QUANTIDADE DE SENSORES
-    fetch(`/camara/listarAlertas/${empresaId}`, {
-    method: "GET",
-    headers: {
+      // Pega a div onde os alertas serão mostrados
+      let tabela = document.querySelector("tbody");
+      
+      // pega o id da empresa sessão
+      var empresaId = sessionStorage.ID_EMPRESA;
+      
+      
+      // LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E QUANTIDADE DE SENSORES
+      fetch(`/camara/listarAlertas/${empresaId}/${filtro}`, {
+        method: "GET",
+        headers: {
     "Content-Type": "application/json"
-    }
-    }
-    ).then(function (resposta) {
-    console.log("ESTOU NO THEN DO entra listarAlertas()!")
-
-    if (resposta.ok) {
+  }
+}
+).then(function (resposta) {
+  console.log("ESTOU NO THEN DO entra listarAlertas()!")
+  
+  if (resposta.ok) {
     console.log(resposta);
+    tabela.innerHTML= ``;
     resposta.json().then(json => {
-
-    for (let i = 0; i < json.length; i++) { let temperatura=json[i].temperatura; if (temperatura !='Inativo' ) {
-      temperatura=`${json[i].temperatura} °C`; } tabela.innerHTML +=` <tr>
-      <td>${temperatura}</td>
-      <td>${json[i].camara}</td>
-      <td>${json[i].nomeSensor}</td>
-      <td>${json[i].momento}</td>
-      <td>${json[i].horario}</td>
-      <td>${json[i].descricao}</td>
-      </tr>`;
-
+      
+      for (let i = 0; i < json.length; i++) { let temperatura=json[i].temperatura; if (temperatura !='Inativo' ) {
+        temperatura=`${json[i].temperatura} °C`; } tabela.innerHTML +=` <tr>
+        <td>${temperatura}</td>
+        <td>${json[i].camara}</td>
+        <td>${json[i].nomeSensor}</td>
+        <td>${json[i].momento}</td>
+        <td>${json[i].horario}</td>
+        <td>${json[i].descricao}</td>
+        </tr>`;
+        
       }
-
-      });
-
-      } else {
-      console.log("Houve um erro ao tentar encontrar as camaras e sensores");
-
-      resposta.text().then(texto => {
+      
+    });
+    
+  } else {
+    console.log("Houve um erro ao tentar encontrar as camaras e sensores");
+    
+    resposta.text().then(texto => {
       console.error(texto);
       // finalizarAguardar(texto);
-      });
-      }
+    });
+  }
+  
+}).catch(function (erro) {
+  console.log(erro);
+})
 
-      }).catch(function (erro) {
-      console.log(erro);
-      })
 
-      // // Se escolher todas as câmaras, mostra os dois alertas
-      // if (camara == "Todasa") {
+// // Se escolher todas as câmaras, mostra os dois alertas
+// if (camara == "Todasa") {
+  
+// tabela.innerHTML = `
+// <table>
+// <tr>
+// <th>Temperatura</th>
+// <th>Câmara</th>
+// <th>Sensor</th>
+// <th>Data</th>
+// <th>Horário</th>
+// <th>Descrição</th>
+// </tr>
+// </table>
+// `;
 
-      // tabela.innerHTML = `
-      // <table>
-        // <tr>
-          // <th>Temperatura</th>
-          // <th>Câmara</th>
-          // <th>Sensor</th>
-          // <th>Data</th>
-          // <th>Horário</th>
-          // <th>Descrição</th>
-          // </tr>
-        // </table>
-      // `;
-
-      // // Se escolher a câmara 2AB, mostra somente seu alerta
-      // } else if (camara == "A") {
-
-      // tabela.innerHTML = `
-      // <table>
-        // <tr>
-          // <th>Temperatura</th>
-          // <th>Câmara</th>
-          // <th>Sensor</th>
-          // <th>Data</th>
-          // <th>Horário</th>
+// // Se escolher a câmara 2AB, mostra somente seu alerta
+// } else if (camara == "A") {
+  
+// tabela.innerHTML = `
+// <table>
+// <tr>
+// <th>Temperatura</th>
+// <th>Câmara</th>
+// <th>Sensor</th>
+// <th>Data</th>
+// <th>Horário</th>
+document.getElementById("filtroHorario").addEventListener("change", mostrarAlertas)
           // <th>Descrição</th>
           // </tr>
 

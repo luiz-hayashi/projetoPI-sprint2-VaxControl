@@ -67,8 +67,7 @@ const serial = async (
             for (let i = 1; i <= 16; i++) {
                 const numeroAleatorio = Math.random() + 0.4;
                 const base = i >= 14 ? 18 : 22;
-                const temperatura = (sensorAnalogico - base) * numeroAleatorio;
-
+                const temperatura = Number(((sensorAnalogico - base) * numeroAleatorio).toFixed(2));
                 // insere a leitura e pega o ID gerado
                 const [resultado] = await poolBancoDados.execute(
                     'INSERT INTO leitura (temperatura, id_sensor) VALUES (?, ?)',
