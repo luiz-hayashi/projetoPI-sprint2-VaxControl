@@ -7,9 +7,29 @@ const mysql = require('mysql2');
 const SERIAL_BAUD_RATE = 9600;
 const SERVIDOR_PORTA = 3300;
 const INTERVALO_MS = 5000;
+const CHANCE_ALERTA = 0.3; // 30% de chance de alerta em cada ciclo
+const SENSORES_ACIMA = [5, 7];
+const SENSORES_ABAIXO = [12, 16];
+
+
+const sortear = (min, max) => Number((Math.random() * (max - min) + min).toFixed(2));
+
+
+const simularTemperatura = (idSensor) => {
+    const gerarAlerta = Math.random() < CHANCE_ALERTA;
+
+    if (gerarAlerta && SENSORES_ACIMA.includes(idSensor)) {
+        return sortear(8.1, 9.5); // um pouco acima de 8
+    }
+    if (gerarAlerta && SENSORES_ABAIXO.includes(idSensor)) {
+        return sortear(0.5, 1.9); // abaixo de 2
+    }
+    return sortear(3, 7); // faixa segura
+};
 
 // habilita ou desabilita a inserção de dados no banco de dados
 const HABILITAR_OPERACAO_INSERIR = true;
+
 
 const serial = async (
     valoresSensorAnalogico
@@ -18,11 +38,11 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: 'localhost',
-            user: 'root',
-            password: 'senhasql123',
+            host: '10.18.33.205',
+            user: 'usuario_api',
+            password: 'Sptech#2024',
             database: 'VaxControl',
-            port: 3306
+            port: 3307
         }
     ).promise();
 
@@ -65,9 +85,7 @@ const serial = async (
 
         try {
             for (let i = 1; i <= 16; i++) {
-                const numeroAleatorio = Math.random() + 0.4;
-                const base = i >= 14 ? 18 : 22;
-                const temperatura = Number(((sensorAnalogico - base) * numeroAleatorio).toFixed(2));
+                const temperatura = simularTemperatura(i);
                 // insere a leitura e pega o ID gerado
                 const [resultado] = await poolBancoDados.execute(
                     'INSERT INTO leitura (temperatura, id_sensor) VALUES (?, ?)',

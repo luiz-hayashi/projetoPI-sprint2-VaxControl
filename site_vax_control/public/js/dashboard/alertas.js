@@ -80,7 +80,7 @@
 // <th>Sensor</th>
 // <th>Data</th>
 // <th>Horário</th>
-document.getElementById("filtroHorario").addEventListener("change", mostrarAlertas)
+document.getElementById("filtroHorario").addEventListener("change", mostrarAlertas);
           // <th>Descrição</th>
           // </tr>
 
