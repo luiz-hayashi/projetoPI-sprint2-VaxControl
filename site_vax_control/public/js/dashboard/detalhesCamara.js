@@ -6,6 +6,9 @@ var sensorVar = sessionStorage.NOME_SENSOR;
 var empresaId = sessionStorage.ID_EMPRESA;
 var camaraVar = sessionStorage.NOME_CAMARA;
 
+let graficoLinha = null; // guarda o gráfico para ser reaproveitado 
+let ultimoGrafico = ''; 
+
 function verDetalhesCamara(camaraId) {
     window.location.href = 'detalhesCamara.html';
 }
@@ -15,80 +18,111 @@ const kpis = document.getElementById('indicadores-kpi');
 const historico = document.querySelector('tbody');
 document.getElementById('titulo-camara').innerHTML = `${camaraVar}`;
 
-// LOCAL ONDE É REQUISITADO A LISTA DE CAMARAS E SENSORES
-fetch(`/camara/buscarCamara/${empresaId}/${camaraVar}`, {
-    method: "GET",
-    headers: {
-        "Content-Type": "application/json"
-    }
-}).then(function (resposta) {
-    console.log("ESTOU NO THEN DO buscarSensor()!");
+function atualizarGrafico() {
+    fetch(`/grafico/sensor/historico/${empresaId}/${camaraVar}`, { cache: 'no-store' })
+        .then(function (resposta) {
+            if (resposta.status === 204) return [];
+            if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao buscar o histórico`);
+            return resposta.json();
+        })
+        .then(function (json) {
+            if (json.length === 0) return;
+            if (JSON.stringify(json) === ultimoGrafico) return; // ADICIONADO: nada mudou
+            ultimoGrafico = JSON.stringify(json); // ADICIONADO
 
-    if (resposta.status == 200) {
-        resposta.json().then(json => {
+            const cores = ['blue', 'purple', 'green', 'orange', 'red', 'brown'];
+            const primeiroSensor = json[0].nomeSensor;
+            const listaHoras = [];
+            const valoresPorSensor = {};
 
-            kpis.innerHTML = ` 
+            for (const item of json) {
+                if (item.nomeSensor === primeiroSensor) {
+                    listaHoras.push(item.horario);
+                }
+                if (!valoresPorSensor[item.nomeSensor]) {
+                    valoresPorSensor[item.nomeSensor] = [];
+                }
+                const semValor = item.temperatura === null || item.temperatura === 'Sem leitura';
+                valoresPorSensor[item.nomeSensor].push(semValor ? null : Number(item.temperatura));
+            }
+
+            const labels = listaHoras.slice(-6);
+            const datasets = Object.keys(valoresPorSensor).map(function (nome, i) {
+                return {
+                    label: nome,
+                    data: valoresPorSensor[nome].slice(-6),
+                    borderColor: cores[i % cores.length],
+                    tension: 0.3,
+                    spanGaps: false
+                };
+            });
+
+            if (graficoLinha === null) {
+                graficoLinha = new Chart(document.getElementById('graficoTemperatura'), {
+                    type: 'line',
+                    data: { labels, datasets },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 10,
+                                title: { display: true, text: "Temperatura (°C)" }
+                            }
+                        }
+                    }
+                });
+            } else {
+                graficoLinha.data.labels = labels;
+                graficoLinha.data.datasets = datasets;
+                graficoLinha.update();
+            }
+        })
+        .catch(function (erro) {
+            console.error(erro);
+        });
+}
+
+
+function atualizarKpis() {
+    fetch(`/camara/buscarCamara/${empresaId}/${camaraVar}`, { cache: 'no-store' })
+        .then(function (resposta) {
+            if (resposta.status === 204) return [];
+            if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao buscar os KPIs`);
+            return resposta.json();
+        })
+        .then(function (json) {
+            const dados = json[0] || {};
+            kpis.innerHTML = `
                 <div class="card">
                     <p>Quantidade de sensores</p>
-                    <h2>${json[0].qtdSensores}</h2>
+                    <h2>${dados.qtdSensores ?? '—'}</h2>
                 </div>
                 <div class="card">
                     <p>Sensores Ativos</p>
-                    <h2>${json[0].qtdAtivos}</h2>
+                    <h2>${dados.qtdAtivos ?? '—'}</h2>
                 </div>
                 <div class="card">
                     <p>Sensores Inativos</p>
-                    <h2>${json[0].qtdInativos}</h2>
+                    <h2>${dados.qtdInativos ?? '—'}</h2>
                 </div>`;
-
+        })
+        .catch(function (erro) {
+            console.error(erro);
         });
-
-    } else if (resposta.status == 204) {
-        console.log("Nenhum dado encontrado para este sensor.");
-
-        kpis.innerHTML = ` 
-             <div class="card">
-                    <p>Quantidade de sensores</p>
-                    <h2>—</h2>
-                </div>
-                <div class="card">
-                    <p>Sensores Ativos</p>
-                    <h2>—</h2>
-                </div>
-                <div class="card">
-                    <p>Sensores Inativos</p>
-                    <h2>—</h2>
-                </div>
-        `;
-
-        grafico.innerHTML = `<span style="display: block; margin-top: 80px;" class="texto-kpi-detalhes">Não há dados!</span>`;
-    } else {
-        console.log("Houve um erro ao tentar encontrar as camaras e sensores");
-        resposta.text().then(texto => {
-            console.error(texto);
-        });
-    }
-}).catch(function (erro) {
-    console.log(erro);
-});
+}
 
 
-// LOCAL ONDE É REQUISITADO A LISTA DE SENSORES
-fetch(`/camara/buscarSensoresPorCamara/${empresaId}/${camaraVar}`, {
-    method: "GET",
-    headers: {
-        "Content-Type": "application/json"
-    }
-}).then(function (resposta) {
-    console.log("ESTOU NO THEN DO entra listarSensores()!");
-
-    if (resposta.status == 200) {
-        console.log(resposta);
-        resposta.json().then(json => {
-
+function atualizarTabela() { 
+    fetch(`/camara/buscarSensoresPorCamara/${empresaId}/${camaraVar}`, { cache: 'no-store' })
+        .then(function (resposta) {
+            if (resposta.status === 204) return [];
+            if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao listar sensores`);
+            return resposta.json();
+        })
+        .then(function (json) {
             historico.innerHTML = "";
             for (let i = 0; i < json.length; i++) {
-
                 let leituraFormatada;
                 if (json[i].ultimaLeitura == 'Sem leitura') {
                     leituraFormatada = 'Sem leitura';
@@ -104,111 +138,17 @@ fetch(`/camara/buscarSensoresPorCamara/${empresaId}/${camaraVar}`, {
                         <td>${json[i].momento}</td>
                     </tr>`;
             }
-
+        })
+        .catch(function (erro) {
+            console.error(erro);
         });
-
-    } else if (resposta.status == 204) {
-        historico.innerHTML = `
-            <tr>
-              <td>Não consta</td>
-              <td>Sem leitura</td>
-              <td>Não consta</td>
-              <td>Não consta</td>
-            </tr>`;
-
-        console.log("Nenhum sensor ou leitura encontrada para esta câmara.");
-
-    } else {
-        historico.innerHTML += `
-            <tr>
-              <td>Não consta</td>
-              <td>Sem leitura</td>
-              <td>Não consta</td>
-              <td>Não consta</td>
-            </tr>`;
-
-        console.log("Houve um erro ao tentar encontrar as camaras e sensores");
-
-        resposta.text().then(texto => {
-            console.error(texto);
-        });
-    }
-}).catch(function (erro) {
-    console.log(erro);
-});
+}
 
 
-// LOCAL ONDE É REQUISITADO O HISTÓRICO PARA O GRÁFICO
-fetch(`/grafico/sensor/historico/${empresaId}/${camaraVar}`, {
-    method: "GET",
-    headers: {
-        "Content-Type": "application/json"
-    }
-}).then(function (resposta) {
+atualizarKpis(); 
+atualizarTabela();
+atualizarGrafico();
 
-    if (resposta.status == 200) {
-        resposta.json().then(json => {
-
-            let listaHoras = [];
-            let linhasDoGrafico = [];
-            let cores = ['blue', 'purple', 'green', 'orange', 'red', 'brown'];
-            let primeiroSensor = json[0].nomeSensor;
-
-            for (let i = 0; i < json.length; i++) {
-
-                if (json[i].nomeSensor == primeiroSensor) {
-                    listaHoras.push(json[i].horario);
-                }
-
-             
-                let valorTemperatura;
-                if (json[i].temperatura == 'Sem leitura') {
-                    valorTemperatura = null;
-                } else {
-                    valorTemperatura = Number(json[i].temperatura);
-                }
-
-                let linhaEncontrada = null;
-                for (let j = 0; j < linhasDoGrafico.length; j++) {
-                    if (linhasDoGrafico[j].label == json[i].nomeSensor) {
-                        linhaEncontrada = linhasDoGrafico[j];
-                    }
-                }
-
-                if (linhaEncontrada != null) {
-                    linhaEncontrada.data.push(valorTemperatura);
-                } else {
-                    linhasDoGrafico.push({
-                        label: json[i].nomeSensor,
-                        data: [valorTemperatura],
-                        borderColor: cores[linhasDoGrafico.length % cores.length],
-                        tension: 0.3,
-                        spanGaps: false
-                    });
-                }
-            }
-
-            listaHoras = listaHoras.slice(-6);
-            for (let i = 0; i < linhasDoGrafico.length; i++) {
-                linhasDoGrafico[i].data = linhasDoGrafico[i].data.slice(-6);
-            }
-
-            const canvas = document.getElementById('graficoTemperatura');
-            new Chart(canvas, {
-                type: 'line',
-                data: {
-                    labels: listaHoras,
-                    datasets: linhasDoGrafico
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { min: 0, max: 10 }
-                    }
-                }
-            });
-        });
-    }
-}).catch(function (erro) {
-    console.log(erro);
-});
+setInterval(atualizarKpis, 5000); 
+setInterval(atualizarTabela, 5000);
+setInterval(atualizarGrafico, 5000);

@@ -101,26 +101,51 @@ GROUP BY c.id, c.nome;
   return database.executar(instrucaoSql);
 }
 
+function historicoSensor(empresaId, sensor, filtro) {
+  const nome = String(sensor).replace(/\\/g, "\\\\").replace(/'/g, "''");
+  const horas = Number(filtro) || 1; // garante um número (padrão: 1 hora)
+
+  const instrucaoSql = `
+    SELECT l.temperatura,
+      DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i:%s') AS momento
+    FROM leitura l
+    JOIN sensor s ON s.id = l.id_sensor
+    JOIN camara c ON c.id = s.id_camara
+    WHERE c.id_empresa = ${Number(empresaId)}
+      AND s.nome = '${nome}'
+      AND l.momento >= NOW() - INTERVAL ${horas} HOUR
+    ORDER BY l.momento DESC, l.id DESC;
+  `;
+
+  return database.executar(instrucaoSql);
+}
+
 function buscarSensoresPorCamara(empresaId, nomeCamara) {
-  var instrucaoSql = `
+  var instrucaoSql =`
     SELECT
-    s.nome AS nomeSensor,
- IFNULL(l.temperatura, 'Sem leitura') AS ultimaLeitura,
-    DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i') AS momento,
-    situacao
-FROM sensor AS s
-JOIN camara c ON c.id = s.id_camara
-LEFT JOIN leitura AS l
-    ON l.id = (
+      s.nome AS nomeSensor,
+      CASE
+        WHEN s.situacao = 'Ativo' THEN IFNULL(l.temperatura, 'Sem leitura')
+        ELSE 'Sem leitura'
+      END AS ultimaLeitura,
+      CASE
+        WHEN s.situacao = 'Ativo' THEN DATE_FORMAT(l.momento, '%d/%m/%Y - %H:%i')
+        ELSE 'Sem leitura'
+        END AS momento,
+      s.situacao
+    FROM sensor AS s
+    JOIN camara AS c ON c.id = s.id_camara
+    LEFT JOIN leitura AS l
+      ON l.id = (
         SELECT l2.id
         FROM leitura AS l2
         WHERE l2.id_sensor = s.id
         ORDER BY l2.momento DESC, l2.id DESC
         LIMIT 1
-    )
-    WHERE id_empresa = ${empresaId} AND c.nome = '${nomeCamara}'
-ORDER BY s.id;;
-;
+      )
+    WHERE c.id_empresa = ${Number(empresaId)}
+      AND c.nome = '${nomeCamara}'
+    ORDER BY s.id;
   `;
 
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
@@ -184,5 +209,6 @@ module.exports = {
   buscarSensoresPorCamara,
   camaraMaisAlertas,
   contarCamarasEsensores,
-  cadastrar
+  cadastrar,
+  historicoSensor
 };

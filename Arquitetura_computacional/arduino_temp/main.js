@@ -9,7 +9,7 @@ const SERVIDOR_PORTA = 3300;
 const INTERVALO_MS = 5000;
 const CHANCE_ALERTA = 0.3; // 30% de chance de alerta em cada ciclo
 const SENSORES_ACIMA = [5, 7];
-const SENSORES_ABAIXO = [12, 16];
+const SENSORES_ABAIXO = [10, 14];
 
 
 const sortear = (min, max) => Number((Math.random() * (max - min) + min).toFixed(2));

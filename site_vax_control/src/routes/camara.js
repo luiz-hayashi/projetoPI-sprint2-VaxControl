@@ -20,6 +20,11 @@ router.get("/buscarSensor/:empresaId/:nomeSensor", function (req, res) {
   camaraController.buscarSensor(req, res);
 });
 
+router.get("/historicoSensor/:empresaId/:sensor/:filtro", function (req, res) {
+  camaraController.historicoSensor(req, res);
+});
+
+
 router.get("/buscarCamara/:empresaId/:nomeCamara", function (req, res) {
   camaraController.buscarCamara(req, res);
 });

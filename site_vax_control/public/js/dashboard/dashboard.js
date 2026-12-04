@@ -156,8 +156,8 @@ function camaraMaisAlertas() {
       const dados = json[0] || {}; 
 
       document.getElementById('camaraAlerta').textContent = dados.camara || '-';
-      document.getElementById('qtdAlertasCam').textContent = 'quantidade de alertas: ' + (dados.qtdAlertas || 0);
-      document.getElementById('qtdInativos').textContent = 'sensores inativos: ' + (dados.sensoresInativos || 0);
+      document.getElementById('qtdAlertasCam').textContent = 'Quantidade de alertas: ' + (dados.qtdAlertas || 0);
+      document.getElementById('qtdInativos').textContent = 'Sensores inativos: ' + (dados.sensoresInativos || 0);
     })
     .catch(erro => console.error(erro));
 }

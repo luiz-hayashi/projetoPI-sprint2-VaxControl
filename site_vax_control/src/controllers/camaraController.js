@@ -120,6 +120,22 @@ function buscarSensor(req, res) {
     });
 }
 
+function historicoSensor(req, res) {
+  let empresaId = req.params.empresaId;
+  let sensor = req.params.sensor;
+  let filtro  = Number(req.params.filtro);
+
+  camaraModel.historicoSensor(empresaId, sensor, filtro)
+    .then((resultado) => {
+      if (resultado.length > 0) res.status(200).json(resultado);
+      else res.status(204).send();
+    })
+    .catch((erro) => {
+      console.log(erro);
+      res.status(500).json(erro.sqlMessage);
+    });
+}
+
 function buscarCamara(req, res) {
   var nomeCamara = req.params.nomeCamara;
   var empresaId = req.params.empresaId;
@@ -245,4 +261,5 @@ module.exports = {
   camaraMaisAlertas,
   contarCamarasEsensores,
   cadastrar,
+  historicoSensor
 };
